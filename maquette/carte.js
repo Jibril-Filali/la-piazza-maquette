@@ -11,13 +11,13 @@ let choix=-1, actuelle=null, sortantes=[], coupe=false, tour=0, vtour=0, incl=0,
 const doux=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 function taille(){if(!S)return;const c=$('scene');W=c.clientWidth;H=c.clientHeight;S.r.setSize(W,H,false);S.cam.aspect=W/H;S.cam.updateProjectionMatrix();bouger()}
 
-async function montrer(nom){
+async function montrer(nom,base){
   if(!S) return; const j=++jeton;
   if(actuelle&&actuelle.userData.nom===nom){vtour+=calme?0:5;return bouger()}
-  let g; try{g=await Pizza3D.pizza(nom)}catch{return}
+  let g; try{g=await Pizza3D.pizza(nom,{base})}catch{return}
   if(j!==jeton) return;
   if(actuelle){actuelle.userData.sort=0;sortantes.push(actuelle)}
-  const p=new THREE.Group(); p.add(g); p.userData={nom,g,ent:calme?1:0,ecart:calme?0:1}; S.s.add(p); actuelle=p; bouger();
+  const p=new THREE.Group(); p.add(g); if(Pizza3D.sol)p.add(Pizza3D.sol()); p.userData={nom,g,ent:calme?1:0,ecart:calme?0:1}; S.s.add(p); actuelle=p; bouger();
 }
 /* place de la pizza : grande et coupée par le bord en haut de l'affiche, puis posée à droite de la carte */
 function place(){
@@ -35,7 +35,7 @@ function dessiner(t){
   const pose=(p,e,y)=>{const bob=calme?0:Math.sin(t/1400)*.025;
     p.position.set(L.x+sx*.05,L.y+bob+y,0); p.scale.setScalar(Math.max(.001,L.e*e*(p.userData.g.userData.taille||1)*(1-.17*Math.min(1,p.userData.ecart)))); p.rotation.set(L.i+sy*.12+incl,0,-sx*.1);
     const d=p.userData.ecart; p.userData.g.rotation.y=tour+(p.userData.sens||0);
-    p.userData.g.children.forEach(q=>{const u=q.userData;if(p.userData.g.children.length<2)return;const r=d*(.16+.9*Math.max(0,d-1)),z=d>0?(u.i%2?.1:.02)*Math.min(1,d)*(calme?1:1+.35*Math.sin(t/700+u.i*1.7)):0;q.position.set(u.dx*r,z,u.dz*r)})};
+    p.userData.g.children.forEach(q=>{const u=q.userData;if(p.userData.g.children.length<2||u.dx===undefined)return;const r=d*(.16+.9*Math.max(0,d-1)),z=d>0?(u.i%2?.1:.02)*Math.min(1,d)*(calme?1:1+.35*Math.sin(t/700+u.i*1.7)):0;q.position.set(u.dx*r,z,u.dz*r)});if(p.userData.g.userData.maj)p.userData.g.userData.maj(dt)};
   if(actuelle){const u=actuelle.userData;u.ent=doux(u.ent,1,5.5,dt);u.ecart=doux(u.ecart,coupe?1:0,u.ent>.8?6:3,dt);u.sens=(1-u.ent)*-3.4;pose(actuelle,.25+.75*u.ent,(1-u.ent)*-2.2)}
   sortantes=sortantes.filter(p=>{const u=p.userData;u.sort+=dt*(calme?99:2.6);u.ecart+=dt*3.2;u.sens=(u.sens||0)+dt*2;if(u.sort>=1){S.s.remove(p);p.traverse(o=>o.geometry&&o.geometry.dispose());return false}pose(p,1-u.sort*u.sort,u.sort*u.sort*1.1);return true});
   S.r.render(S.s,S.cam);
@@ -46,7 +46,7 @@ function bouger(){reveil=performance.now()+400;if(S&&!demande&&visible) demande=
 
 function choisir(i,ouvrir){
   if(i!==choix){choix=i;btns.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));const p=plats[i];$('nom').textContent=p[0];$('recette').textContent=p[1];$('ajouter').dataset.ajout='pizza:'+p[0];
-    $('couper').hidden=/^calz/.test(p[3]); if(/^calz/.test(p[3]))separer(false); montrer(p[3])}
+    $('couper').hidden=/^calz/.test(p[3]); if(/^calz/.test(p[3]))separer(false); montrer(p[3],/^cr[èe]me/i.test(p[1])?'creme':'tomate')}
   if(ouvrir&&petit.matches) feuille(true);
 }
 function separer(x){coupe=x;$('couper').setAttribute('aria-pressed',x);$('couper').textContent=x?'Rassembler les parts':'Séparer les parts';bouger()}
