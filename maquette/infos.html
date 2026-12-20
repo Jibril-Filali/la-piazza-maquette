@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horaires et accès de La Piazza, rue Général Saussier</title>
+<meta name="description" content="Horaires, adresse et téléphone de La Piazza, 48 rue Général Saussier à Troyes. Ouvert du mardi au samedi, le midi de 12h à 14h et le soir dès 19h.">
+<link rel="icon" href="../logo/logo-entete-rouge.svg" type="image/svg+xml">
+<link rel="preload" href="polices/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="horaires.css">
+<link rel="stylesheet" href="panier.css">
+<link rel="stylesheet" href="entete.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"La Piazza","servesCuisine":["Italienne","Pizza"],"telephone":"+33981326197","priceRange":"20-30 €","address":{"@type":"PostalAddress","streetAddress":"48 rue Général Saussier","postalCode":"10000","addressLocality":"Troyes","addressCountry":"FR"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday"],"opens":"12:00","closes":"14:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday"],"opens":"19:00","closes":"22:30"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Friday","Saturday"],"opens":"12:00","closes":"14:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Friday","Saturday"],"opens":"19:00","closes":"23:00"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":"4.6","reviewCount":"1149"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="entete"><div class="in">
+  <button class="ouvrir" id="ouvrir" type="button" aria-expanded="false" aria-controls="menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+  <nav class="menu" id="menu" aria-label="Menu principal"><a href="carte.html">La carte</a><a href="salle.html">La salle</a><a href="infos.html" aria-current=page>Horaires et accès</a><a class="resa-menu" href="commander.html?mode=table">Réserver une table</a><a class="tel-menu" href="tel:+33981326197"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>09 81 32 61 97</a></nav>
+  <div class="enseigne"><img class="feuille-b g" src="../photos/basilic-2.webp" alt="" width="179" height="261"><img class="feuille-b d" src="../photos/basilic-1.webp" alt="" width="402" height="219"><a class="logo" href="index.html" aria-label="La Piazza, accueil"><img src="../logo/logo-entete-creme.svg" alt="" width="153" height="112"></a></div>
+  <div class="actions-t">
+    <a class="appel" href="tel:+33981326197" aria-label="Appeler le 09 81 32 61 97"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/></svg><span>09 81 32 61 97</span></a>
+    <a class="resa" href="commander.html?mode=table">Réserver</a>
+    <button class="btn" type="button" data-panier aria-label="Panier, vide"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0"/></svg><span class="panier-mot">Panier</span><span class="compte" hidden>0</span></button>
+  </div>
+</div></header>
+<main id="main">
+<div class="page-head"><div class="w"><h1>Horaires et accès</h1><p>48 rue Général Saussier, en plein centre de Troyes.</p></div></div>
+<section class="nappe"><div class="carton">
+  <h2>On sert <span>ce soir ?</span></h2>
+  <p class="mot">Du mardi au samedi, le midi et le soir. Une table, une grande tablée ou des pizzas à emporter&nbsp;: réservez ou appelez, on s'en occupe.</p>
+  <p class="etat-soir" id="etat-soir" hidden><i></i><span></span></p>
+  <table id="semaine"><thead><tr><th><span>Jour</span></th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead><tbody></tbody></table>
+  <div class="agir"><a href="commander.html?mode=table">Réserver</a><a href="tel:+33981326197">09 81 32 61 97</a></div>
+  <img class="deco f1" src="../photos/basilic-1.webp" alt="" width="402" height="219"><img class="deco f2" src="../photos/basilic-2.webp" alt="" width="179" height="261">
+</div><img class="deco pz" src="../photos/3d/affiche-italienne.webp" alt="" width="1200" height="1200" loading="lazy"></section>
+<section><div class="w two">
+  <div><h2>Venir à La Piazza</h2><address>48 rue Général Saussier<br>10000 Troyes</address>
+  <div class="cta"><a class="btn" href="tel:+33981326197"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>09 81 32 61 97</a><a class="btn clair" href="https://www.google.com/maps/dir/?api=1&amp;destination=La+Piazza+48+Rue+G%C3%A9n%C3%A9ral+Saussier+10000+Troyes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Itinéraire</a></div>
+  <p class="petit" style="margin-top:26px">Carte bancaire, American Express, espèces, chèques, tickets restaurant et chèques vacances acceptés. Terrasse, climatisation, Wi-Fi, animaux bienvenus, plats à emporter.</p></div>
+  <img src="../photos/facade.jpg" alt="La devanture de La Piazza, rue Général Saussier">
+</div></section>
+<section id="mentions" class="mentions"><div class="w"><h2>Mentions légales et confidentialité</h2>
+  <p class="petit">À rédiger avec vous avant la mise en ligne : nom de la société et SIRET, directeur de la publication, hébergeur, et ce qu'on fait des noms et numéros laissés lors d'une réservation ou d'une commande (gardés le temps du service, jamais revendus).</p></div></section>
+</main>
+<footer class="pied"><div class="w">
+  <div class="cols">
+    <a class="marque" href="index.html" aria-label="La Piazza, accueil"><img src="../logo/logo-la-piazza-blanc.svg" alt="" width="441" height="330"></a>
+    <div><h2>Navigation</h2><ul><li><a href="index.html">Accueil</a></li><li><a href="carte.html">La carte</a></li><li><a href="commander.html">Commander</a></li><li><a href="salle.html">La salle</a></li><li><a href="infos.html">Horaires et accès</a></li></ul></div>
+    <div><h2>Infos pratiques</h2><p>48 rue Général Saussier<br>10000 Troyes</p><dl><div><dt>Du mardi au jeudi</dt><dd>12 h à 14 h et 19 h à 22 h 30</dd></div><div><dt>Vendredi et samedi</dt><dd>12 h à 14 h et 19 h à 23 h</dd></div><div><dd>Fermé dimanche et lundi</dd></div></dl></div>
+    <div><h2>Prêt à venir ?</h2><p>Réservez votre table ou commandez à emporter, en ligne ou par téléphone.</p><a class="grand-tel" href="tel:+33981326197">09 81 32 61 97</a><br><a class="resa-pied" href="commander.html?mode=table">Réserver</a></div>
+  </div>
+  <div class="bas"><span>© 2026 La Piazza</span><a href="infos.html#mentions">Mentions légales</a><a href="infos.html#mentions">Confidentialité</a><a href="infos.html">Contact</a>
+    <p class="mojf">Maquette proposée par Mojf. Textes, prix et photos à valider avec vous. <a class="gerant" href="gestion.html">Espace gérant</a></p></div>
+</div></footer>
+<nav class="bar" aria-label="Accès rapide"><a href="carte.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7C8 3.5 16 3.5 21.5 7L12 22ZM4.6 10.3c4.6-2.6 10.2-2.6 14.8 0"/><path d="M10 13.5h.01M14 12.5h.01M12 17h.01"/></svg>Carte</a><a href="commander.html?mode=table"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Réserver</a><a href="tel:+33981326197"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>Appeler</a></nav>
+<script src="lib/gsap.min.js"></script>
+<script src="lib/ScrollTrigger.min.js"></script>
+<script src="menu.js"></script>
+<script src="offre.js"></script>
+<script src="reglages.js"></script>
+<script src="panier.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

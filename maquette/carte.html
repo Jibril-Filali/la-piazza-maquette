@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La carte de La Piazza à Troyes : pizzas, pâtes et menus</title>
+<meta name="description" content="Pizzas, pâtes, salades, viandes, desserts et menus de La Piazza à Troyes, avec les prix. Sur place ou à emporter, au 09 81 32 61 97.">
+<link rel="icon" href="../logo/logo-entete-rouge.svg" type="image/svg+xml">
+<link rel="preload" href="polices/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="carte.css">
+<link rel="stylesheet" href="panier.css">
+<link rel="stylesheet" href="entete.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"La Piazza","servesCuisine":["Italienne","Pizza"],"telephone":"+33981326197","priceRange":"20-30 €","address":{"@type":"PostalAddress","streetAddress":"48 rue Général Saussier","postalCode":"10000","addressLocality":"Troyes","addressCountry":"FR"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday"],"opens":"12:00","closes":"14:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday"],"opens":"19:00","closes":"22:30"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Friday","Saturday"],"opens":"12:00","closes":"14:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Friday","Saturday"],"opens":"19:00","closes":"23:00"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":"4.6","reviewCount":"1149"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="entete"><div class="in">
+  <button class="ouvrir" id="ouvrir" type="button" aria-expanded="false" aria-controls="menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+  <nav class="menu" id="menu" aria-label="Menu principal"><a href="carte.html" aria-current=page>La carte</a><a href="salle.html">La salle</a><a href="infos.html">Horaires et accès</a><a class="resa-menu" href="commander.html?mode=table">Réserver une table</a><a class="tel-menu" href="tel:+33981326197"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>09 81 32 61 97</a></nav>
+  <div class="enseigne"><img class="feuille-b g" src="../photos/basilic-2.webp" alt="" width="179" height="261"><img class="feuille-b d" src="../photos/basilic-1.webp" alt="" width="402" height="219"><a class="logo" href="index.html" aria-label="La Piazza, accueil"><img src="../logo/logo-entete-creme.svg" alt="" width="153" height="112"></a></div>
+  <div class="actions-t">
+    <a class="appel" href="tel:+33981326197" aria-label="Appeler le 09 81 32 61 97"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/></svg><span>09 81 32 61 97</span></a>
+    <a class="resa" href="commander.html?mode=table">Réserver</a>
+    <button class="btn" type="button" data-panier aria-label="Panier, vide"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0"/></svg><span class="panier-mot">Panier</span><span class="compte" hidden>0</span></button>
+  </div>
+</div></header>
+<main id="main">
+<div class="affiche" id="la-carte">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="prise" id="prise" aria-hidden="true"></div>
+  <div class="feuille">
+    <h1 class="titre"><span class="gros">Menu</span> <span class="plume">pizza</span></h1>
+    <p class="intro">26 pizzas, sur place ou à emporter. Choisissez-en une pour la voir en 3D.</p>
+    <ul class="raccourcis"><li><a href="#menus">Formules</a></li><li><a href="#entrees">Entrées</a></li><li><a href="#pates">Pâtes</a></li><li><a href="#viandes">Viandes</a></li><li><a href="#desserts">Desserts</a></li><li><a href="#boissons">Boissons</a></li></ul>
+    <div id="carte"></div>
+    <p class="fin">Prix à emporter relevés sur votre carte, à confirmer avec vous.</p>
+  </div>
+  <aside class="fiche" id="fiche" aria-label="Pizza choisie">
+    <button class="fermer" id="fermer" type="button">Fermer</button>
+    <div aria-live="polite"><p class="nom" id="nom"></p><p class="recette" id="recette"></p></div>
+    <div class="actions"><button id="couper" type="button" aria-pressed="false">Séparer les parts</button><button class="ajout" id="ajouter" type="button" data-ajout="">Ajouter au panier</button></div>
+    <p class="legende">Photo d'illustration. Faites glisser la pizza pour la tourner.</p>
+  </aside>
+</div>
+<section id="menus"><div class="w"><h2>Nos formules</h2>
+  <p class="lead">Choisissez vos plats, puis ajoutez le menu au panier.</p>
+  <div class="formules" id="formules"></div></div></section>
+<section style="padding-top:0"><div class="w"><h2>Le reste de la carte</h2>
+  <p class="lead">Prix relevés sur la carte du restaurant, à confirmer avec vous pour la vente à emporter.</p>
+  <div class="rayons" data-rayons="entrees pates viandes desserts boissons"></div>
+  <p class="petit">Allergènes : la liste figure sur la carte du restaurant. Demandez-la avant de commander.</p>
+</div></section>
+</main>
+<footer class="pied"><div class="w">
+  <div class="cols">
+    <a class="marque" href="index.html" aria-label="La Piazza, accueil"><img src="../logo/logo-la-piazza-blanc.svg" alt="" width="441" height="330"></a>
+    <div><h2>Navigation</h2><ul><li><a href="index.html">Accueil</a></li><li><a href="carte.html">La carte</a></li><li><a href="commander.html">Commander</a></li><li><a href="salle.html">La salle</a></li><li><a href="infos.html">Horaires et accès</a></li></ul></div>
+    <div><h2>Infos pratiques</h2><p>48 rue Général Saussier<br>10000 Troyes</p><dl><div><dt>Du mardi au jeudi</dt><dd>12 h à 14 h et 19 h à 22 h 30</dd></div><div><dt>Vendredi et samedi</dt><dd>12 h à 14 h et 19 h à 23 h</dd></div><div><dd>Fermé dimanche et lundi</dd></div></dl></div>
+    <div><h2>Prêt à venir ?</h2><p>Réservez votre table ou commandez à emporter, en ligne ou par téléphone.</p><a class="grand-tel" href="tel:+33981326197">09 81 32 61 97</a><br><a class="resa-pied" href="commander.html?mode=table">Réserver</a></div>
+  </div>
+  <div class="bas"><span>© 2026 La Piazza</span><a href="infos.html#mentions">Mentions légales</a><a href="infos.html#mentions">Confidentialité</a><a href="infos.html">Contact</a>
+    <p class="mojf">Maquette proposée par Mojf. Textes, prix et photos à valider avec vous. <a class="gerant" href="gestion.html">Espace gérant</a></p></div>
+</div></footer>
+<nav class="bar" aria-label="Accès rapide"><a href="carte.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7C8 3.5 16 3.5 21.5 7L12 22ZM4.6 10.3c4.6-2.6 10.2-2.6 14.8 0"/><path d="M10 13.5h.01M14 12.5h.01M12 17h.01"/></svg>Carte</a><a href="commander.html?mode=table"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Réserver</a><a href="tel:+33981326197"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>Appeler</a></nav>
+<script src="menu.js"></script>
+<script src="offre.js"></script>
+<script src="reglages.js"></script>
+<script src="panier.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="pizza3d.js"></script>
+<script src="carte.js"></script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+/* Base commune à toutes les pages : couleurs, typos, boutons, en-tête, pied de page */
+@font-face{font-family:"Anton";src:url(polices/anton.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Gajraj One";src:url(polices/gajraj-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url(polices/hanken-grotesk.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url(polices/hanken-grotesk-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"WindSong";src:url(polices/windsong.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{--ink:#2b0a08;--soft:#65483f;--line:#e8d9c4;--white:#fffdfa;--creme:#fdf6ea;--peche:#f8e3cc;--sable:#ebcfa8;--tomato:#b02323;--rouge:#b02323;--sauce:#7d1515;--brun:#2b0a08;--basil:#1f5a34;
+  --titre:"Anton","Arial Narrow",sans-serif;--affiche:"Gajraj One","Arial Black",sans-serif;--texte:"Hanken Grotesk",system-ui,sans-serif;--bord:clamp(20px,5vw,72px)}
+*{box-sizing:border-box}
+html{overflow-x:clip;scroll-padding-top:104px}
+body{margin:0;background:var(--creme);color:var(--ink);font:400 18px/1.55 var(--texte);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--basil);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:12px 16px;z-index:40}
+.skip:focus{left:8px}
+.w{max-width:1560px;margin:0 auto;padding:0 var(--bord)}
+section{padding:clamp(64px,9vw,120px) 0}
+h1,h2,h3{font-family:var(--titre);font-weight:400;text-wrap:balance}
+h2{font-size:clamp(38px,5vw,72px);line-height:1.12;margin:0 0 20px}
+.lead{font-size:20px;line-height:1.5;color:var(--soft);max-width:34em;margin:0 0 26px}
+.petit{font-size:15.5px;color:var(--soft);max-width:44em}
+.ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 26px;border:0;border-radius:999px;background:var(--tomato);color:#fff;text-decoration:none;font-weight:700;font-size:18px;line-height:1.2;cursor:pointer;transition:background .2s}
+.btn:hover{background:var(--sauce)}
+.btn.clair{background:var(--peche);color:var(--ink)}
+.btn.clair:hover,.orari .btn.clair{background:var(--sable)}
+.orari .btn.clair:hover{background:#fff}
+.rond-btn{display:grid;place-items:center;width:44px;height:44px;flex:none;border:0;border-radius:50%;background:var(--peche);cursor:pointer;transition:background .2s,color .2s}
+.rond-btn:hover{background:var(--tomato);color:#fff}
+
+/* en-tête */
+.entete{position:sticky;top:0;z-index:20;background:var(--creme);box-shadow:0 1px 0 var(--line)}
+.entete .in{display:flex;align-items:center;gap:clamp(14px,2vw,32px);padding:8px var(--bord);max-width:1560px;margin:0 auto}
+.logo{flex:none}
+.logo img{height:74px;width:auto}
+.menu{display:flex;align-items:center;gap:clamp(18px,2.4vw,40px);margin-right:auto}
+.menu a{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:600;font-size:18px;text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent;border-top:3px solid transparent}
+.menu a:hover,.menu a[aria-current]{border-bottom-color:var(--tomato)}
+.menu .tel-menu{display:none}
+.actions-t{display:flex;align-items:center;gap:10px}
+.actions-t .btn{min-height:48px;padding:10px 20px;font-size:17px}
+.appel{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;font-size:17px;text-decoration:none;white-space:nowrap;margin-right:8px;font-variant-numeric:tabular-nums}
+.appel:hover{color:var(--tomato)}
+.compte{min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:#fff;color:var(--tomato);font-size:15px;font-weight:800;line-height:24px;text-align:center}
+.ouvrir{display:none}
+
+/* pied de page */
+.pied{background:var(--brun);color:var(--sable);padding:clamp(48px,6vw,84px) 0 0;font-size:17px}
+.pied .cols{display:grid;grid-template-columns:1.3fr 1.2fr .8fr 1fr;gap:40px clamp(28px,4vw,64px)}
+.pied img{height:104px;width:auto;margin-bottom:20px}
+.pied h2{font-size:22px;line-height:1.2;margin:0 0 12px;color:#fff}
+.pied p{margin:0 0 14px}
+.pied ul{list-style:none;margin:0;padding:0}
+.pied li a,.pied .lg{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none}
+.pied a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.pied dl{margin:0;display:grid;gap:10px}
+.pied dt{color:#fff;font-weight:600}
+.pied dd{margin:0}
+.pied .bas{border-top:1px solid rgba(235,207,168,.28);margin-top:clamp(36px,4vw,56px);padding:20px 0 26px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
+.pied .bas p{margin:0}
+.pied :focus-visible{outline-color:#fff}
+.bar{display:none}
+
+/* pages intérieures */
+.page-head{background:var(--rouge);color:var(--sable);padding:clamp(52px,7vw,96px) 0 clamp(40px,5vw,68px)}
+.page-head h1{font-size:clamp(46px,8vw,120px);line-height:1.1;margin:0}
+.page-head p{font-size:20px;max-width:32em;margin:20px 0 0;color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,76px);align-items:center}
+.two>img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:22px}
+.big{margin:0;height:min(76vh,760px);overflow:hidden}
+.big img{width:100%;height:114%;object-fit:cover}
+address{font-style:normal;font-size:24px;line-height:1.4;margin-bottom:24px}
+
+/* une table au cœur de Troyes : le texte a sa colonne, les photos la leur */
+.salle{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(32px,5vw,76px);align-items:center}
+.salle .photos{display:grid;grid-template-columns:1.5fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:14px;aspect-ratio:5/4}
+.salle img{width:100%;height:100%;min-height:0;object-fit:cover;border-radius:20px}
+.salle img:first-child{grid-row:1/-1}
+
+@media (max-width:1240px){.appel span{display:none}.appel{width:44px;justify-content:center;margin:0}}
+@media (max-width:980px){
+  .pied .cols{grid-template-columns:1fr 1fr}
+  .appel{display:none}
+  .ouvrir{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 16px;border:0;border-radius:999px;background:var(--peche);font-weight:700;font-size:17px;cursor:pointer}
+  .actions-t{margin-left:auto}
+  .menu{display:none;position:absolute;left:0;right:0;top:100%;margin:0;background:var(--creme);flex-direction:column;align-items:stretch;gap:0;padding:6px var(--bord) 22px;box-shadow:0 22px 26px rgba(43,10,8,.2)}
+  .menu.ouvert{display:flex}
+  .menu a{min-height:56px;font-size:21px;border:0;border-bottom:1px solid var(--line)}
+  .menu a[aria-current]{color:var(--tomato)}
+  .menu .tel-menu{display:inline-flex}
+}
+@media (max-width:900px){
+  .two,.salle{grid-template-columns:minmax(0,1fr)}
+  .big{height:50vh}
+  .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:18;background:var(--creme);box-shadow:0 -1px 0 var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:8px}
+  .bar a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;font-weight:700;font-size:16px;text-decoration:none;background:var(--peche)}
+  .bar a .ico{width:20px;height:20px}
+  .pied .bas{padding-bottom:92px}
+}
+@media (max-width:600px){
+  .actions-t .resa{display:none}
+  .logo img{height:60px}
+  .actions-t{gap:8px}
+  .actions-t .btn{padding:10px 15px}
+  .pied .cols{grid-template-columns:1fr}
+}
+/* petit écran : quand le compteur est là, il remplace le mot « Panier » */
+@media (max-width:480px){.panier-mot:has(+.compte:not([hidden])){display:none}}
+@media (max-width:374px){.actions-t .panier-mot{display:none}.ouvrir span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.pied .bas a.gerant{color:inherit;opacity:.7;margin-left:8px;text-underline-offset:3px}.pied .bas a.gerant:hover{opacity:1}

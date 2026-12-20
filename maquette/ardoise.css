@@ -1,0 +1,20 @@
+/* Horaires : tableau à trois colonnes, le jour en cours sur fond clair */
+.orari{background:var(--peche)}
+.orari .w{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,5vw,76px);align-items:center}
+.ardoise{margin:0;padding:clamp(20px,2.8vw,40px);background:#232b27;color:#f4f0e4;border:10px solid #7b4a25;border-radius:14px;box-shadow:0 22px 44px rgba(60,25,5,.22)}
+.ardoise h3{font-size:clamp(30px,3vw,42px);line-height:1.15;margin:0 0 14px;padding:0 16px}
+.ardoise table{width:100%;border-collapse:separate;border-spacing:0;font-size:clamp(17px,1.4vw,20px);line-height:1.3;font-variant-numeric:tabular-nums}
+.ardoise th,.ardoise td{text-align:left;padding:13px 16px;border-top:1px solid rgba(244,240,228,.16);font-weight:500}
+.ardoise thead th{border:0;padding-block:4px 10px;font-size:16px;color:#cfcabb}
+.ardoise tbody th{font-weight:700}
+.ardoise .repos{color:#cfcabb}
+.ardoise .auj th,.ardoise .auj td{background:var(--sable);color:var(--brun);font-weight:700;border-color:transparent}
+.ardoise .auj+tr>*{border-color:transparent}
+.ardoise .auj>:first-child{border-radius:12px 0 0 12px}
+.ardoise .auj>:last-child{border-radius:0 12px 12px 0}
+.ardoise .auj small{display:block;font-size:14.5px;font-weight:600;line-height:1.2}
+.ardoise .mot{display:flex;align-items:center;gap:12px;margin:16px 0 0;padding:0 16px;font-size:18px;font-weight:600}
+.ardoise .mot i{flex:none;width:13px;height:13px;border-radius:50%;background:#7fc38f}
+.ardoise .mot.ferme i{background:#f0836c}
+@media (max-width:900px){.orari .w{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.ardoise{padding:18px 8px;border-width:7px}.ardoise th,.ardoise td{padding:11px 8px;font-size:16px}.ardoise h3,.ardoise .mot{padding-inline:8px}}

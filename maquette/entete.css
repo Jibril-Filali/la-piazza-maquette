@@ -1,0 +1,91 @@
+/* En-tête et pied de page dessinés par Noah (20/12), branchés sur le panier, la réservation et l'espace gérant */
+.bandeau{background:var(--brun);color:var(--sable)}
+.bandeau b{font-weight:600}
+.bandeau span{color:var(--sable);opacity:.8}
+.bandeau button{color:var(--sable)}
+
+.entete{position:relative;z-index:20;background:var(--rouge);color:var(--sable);border-bottom:3px solid var(--sable);box-shadow:none}
+.entete .in{display:grid;grid-template-columns:minmax(0,1fr) 216px minmax(0,1fr);grid-template-rows:100%;align-items:center;gap:24px;height:107px;max-width:none;padding:0 clamp(24px,5.55vw,100px)}
+.entete a{color:inherit;text-decoration:none}
+.entete :focus-visible,.bandeau :focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* l'enseigne : le logo descend sous la barre */
+.enseigne{grid-column:2;grid-row:1;position:relative;align-self:start;height:148px;display:grid;place-items:center;z-index:2}
+.enseigne .logo{position:relative;display:grid;place-items:center;width:100%;height:100%;background:var(--rouge);border:3px solid var(--sable);border-top:0;border-radius:0 0 30px 30px}
+.enseigne .logo img{height:120px;width:auto}
+.feuille-b{position:absolute;max-width:none;height:auto;pointer-events:none}
+.feuille-b.g{width:42px;left:-25px;bottom:-5px;rotate:38deg}
+.feuille-b.d{width:78px;right:-46px;bottom:1px;rotate:14deg}
+
+.entete .menu{grid-column:1;grid-row:1;display:flex;align-items:center;gap:clamp(18px,2.2vw,36px);margin:0;font:400 clamp(17px,1.32vw,20px)/1 var(--affiche);text-transform:uppercase}
+.entete .menu a{position:relative;min-height:0;padding:15px 0;border:0;font:inherit;white-space:nowrap}
+.entete .menu a::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:3px;border-radius:3px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s}
+.entete .menu a:hover::after,.entete .menu a[aria-current]::after{transform:none}
+.entete .menu .tel-menu,.entete .menu .resa-menu{display:none}
+.entete .actions-t{grid-column:3;grid-row:1;display:flex;align-items:center;justify-content:flex-end;gap:clamp(12px,1.6vw,24px)}
+.entete .appel{display:flex;align-items:center;gap:9px;min-height:48px;margin:0;font-weight:700;font-size:18px;white-space:nowrap}
+.entete .appel:hover{color:#fff}
+.entete .resa{background:var(--sable);color:var(--brun);border-radius:999px;padding:16px 24px;font:400 18px/1 var(--affiche);text-transform:uppercase;min-height:0;white-space:nowrap}
+.entete .resa:hover{background:#fff}
+.entete .resa .ico{display:none}
+.entete [data-panier].btn{min-height:50px;padding:10px 18px;background:transparent;color:var(--sable);border:2px solid var(--sable);font-size:17px}
+.entete [data-panier].btn:hover{background:var(--sable);color:var(--brun)}
+.entete .compte{background:var(--sable);color:var(--brun)}
+.entete .ouvrir{display:none}
+
+/* pied de page */
+.pied{background:#9b1a1a;color:#fdf6ea;padding:clamp(48px,5vw,72px) 0 0;font-size:17px}
+.pied .w{max-width:1440px}
+.pied .cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr);gap:40px clamp(28px,3.5vw,56px);align-items:start}
+.pied .marque img{width:min(100%,270px);height:auto;margin:0}
+.pied h2{font:400 clamp(21px,1.7vw,26px)/1.1 var(--affiche);text-transform:uppercase;color:var(--sable);margin:6px 0 16px}
+.pied p{margin:0 0 12px;line-height:1.45}
+.pied ul{list-style:none;margin:0;padding:0}
+.pied li a{display:inline-flex;align-items:center;min-height:36px;text-decoration:none}
+.pied dl{margin:14px 0 0;display:grid;gap:8px}
+.pied dt{color:var(--sable);font-weight:700}
+.pied dd{margin:0}
+.pied .grand-tel{display:inline-block;margin:6px 0 16px;color:var(--sable);font-weight:700;font-size:24px;text-decoration:none}
+.pied .resa-pied{display:inline-flex;align-items:center;min-height:48px;padding:12px 24px;border-radius:999px;background:var(--sable);color:var(--brun);font:400 17px/1 var(--affiche);text-transform:uppercase;text-decoration:none}
+.pied .resa-pied:hover{background:#fff;text-decoration:none}
+.pied a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.pied .bas{border-top:2px solid rgba(253,246,234,.85);margin-top:clamp(36px,4vw,52px);padding:18px 0 26px;font-size:15px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 30px}
+.pied .bas a{text-underline-offset:3px}
+.pied .bas .mojf{flex-basis:100%;text-align:center;opacity:.7;font-size:14px}
+.pied .bas .mojf a{opacity:1;margin-left:6px}
+
+@media (max-width:1220px){
+  .entete .in{grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);gap:10px;height:87px;padding:0 20px}
+  .enseigne{height:114px}
+  .enseigne .logo{border-radius:0 0 24px 24px}
+  .enseigne .logo img{height:88px}
+  .feuille-b.g{width:30px;left:-18px}
+  .feuille-b.d{width:56px;right:-34px}
+  .entete .ouvrir{grid-column:1;grid-row:1;display:inline-flex;align-items:center;gap:8px;justify-self:start;min-height:46px;padding:0 16px;border:2px solid var(--sable);border-radius:999px;background:none;color:var(--sable);font:400 16px/1 var(--affiche);text-transform:uppercase;cursor:pointer}
+  .entete .ouvrir .ico{width:20px;height:20px}
+  .entete .menu{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:flex-start;gap:0;background:var(--rouge);border-bottom:3px solid var(--sable);padding:40px 24px 20px;font-size:24px;box-shadow:0 22px 26px rgba(43,10,8,.3)}
+  .entete .menu.ouvert{display:flex}
+  .entete .menu a{padding:12px 0;border:0}
+  .entete .menu .tel-menu,.entete .menu .resa-menu{display:inline-flex;align-items:center;gap:10px}
+  .entete .menu .tel-menu{font-family:var(--texte);font-weight:700;text-transform:none}
+  .entete .appel,.entete .resa{display:none}
+  .pied .cols{grid-template-columns:1fr 1fr}
+}
+@media (max-width:600px){
+  .entete .in{padding:0 14px}
+  .entete [data-panier].btn{min-height:46px;padding:8px 12px}
+  .pied .cols{grid-template-columns:1fr}
+  .pied .marque img{width:200px}
+}
+@media (max-width:420px){
+  .entete .in{grid-template-columns:minmax(0,1fr) 124px minmax(0,1fr);gap:6px}
+  .enseigne .logo img{height:72px}
+  .entete .ouvrir{padding:0 12px;font-size:14px}
+  .entete .ouvrir .ico{display:none}
+}
+@media (max-width:360px){
+  .entete .in{grid-template-columns:minmax(0,1fr) 108px minmax(0,1fr);padding:0 10px}
+  .enseigne .logo img{height:62px}
+}
+@media (max-width:900px){.pied .bas{padding-bottom:100px}}
+@media (prefers-reduced-motion:reduce){.entete .menu a::after{transition:none}}

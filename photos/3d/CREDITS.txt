@@ -1,0 +1,20 @@
+Italienne et Regina : vraies photos de La Piazza (dossier photos/, fournies par Jibril).
+
+Les autres viennent d'Unsplash, licence gratuite, usage commercial autorisé (https://unsplash.com/license).
+Adresse d'une photo : https://images.unsplash.com/photo-<identifiant>
+Plusieurs pizzas sont des montages : ingrédients prélevés sur une photo et posés sur une autre.
+Photos d'illustration, à remplacer par les vraies pizzas.
+
+Bases
+basilic 1669490883041-2d0ac48bc4c8 | margherita 1595854341625-f33ee10dbf94 | legumes 1635832801146-102d3bb7f88e
+fromages et salmone 1732223229355-95a1433404bf | siciliana 1772494047915-79042d21eb09 | napolitana 1797327718510-bef08dacb153
+quattro 1604382354936-07c5d9983bd3 | parma 1614226317829-e2a948c67bd8 | bouchere 1605591099585-087b3d54cd45
+orientale 1609159085820-d9a6ff0f469e | salsa 1565299624946-b28f40a0ae38 | burger 1644648965270-55f11e0d7709
+troyenne 1620374643762-9c0e91a22b10 | chaource 1700760934249-93efbb574d23 | lapiazza 1652036315072-fd8af2d0a684
+savoyarde 1778449038133-2219a23a6bcd | tartiflette et delice 1588170737136-c5f83da1321a | fermiere 1604917877934-07d8d248d396
+oceane 1721001311219-5d2543d03aed | calzone 1753656681797-3234c89d6d4d | calzpoulet 1707080032705-ec2df78fd395
+calzpiazza 1789991184548-ad55507c8da2
+
+Ingrédients ajoutés
+saumon 1786175307135-f07babbf501b | oignon et citron 1655673654158-9f7285b7d1ea | aneth 1603074629106-b854e45ad048
+oeuf, olives, anchois, lardons, tomates, champignons : pris sur les bases ci-dessus

@@ -1,0 +1,80 @@
+/* « On sert ce soir ? » : carte rouge sur nappe à carreaux (accueil et horaires) */
+.nappe{--r:#b02323;--s:#ebcfa8;--b:#2b0a08;--gros:"Gajraj One","Arial Black",sans-serif;--plume:"WindSong",cursive;--txt:"Hanken Grotesk",system-ui,sans-serif;
+  position:relative;overflow:hidden;padding:80px 32px;color:var(--s);font:400 20px/1.4 var(--txt);
+  background:linear-gradient(90deg,rgba(176,35,35,.5) 50%,transparent 0) 50% 0/80px 80px,linear-gradient(rgba(176,35,35,.5) 50%,transparent 0) 0 0/80px 80px,#fdf6ea}
+.nappe .carton{position:relative;box-sizing:border-box;max-width:1180px;margin:auto;padding:54px 50px 50px 62px;display:grid;grid-template:"titre jours" auto "texte jours" auto "etat jours" auto "agir jours" 1fr/minmax(0,1fr) minmax(0,580px);column-gap:40px;background:var(--r);border-radius:28px;box-shadow:0 22px 50px rgba(43,10,8,.45)}
+.nappe .carton::before{content:"";position:absolute;inset:14px;border:2px solid var(--s);border-radius:18px;pointer-events:none}
+.nappe h2{grid-area:titre;margin:34px 0 0;font:400 clamp(70px,6.55vw,94px)/.72 var(--gros);letter-spacing:0;color:var(--s);text-transform:uppercase;white-space:nowrap}
+.nappe h2 span{display:block;margin:-.3em 0 0 .13em;font:500 1.02em/1.3 var(--plume);text-transform:none;color:var(--b)}
+.nappe .mot{grid-area:texte;margin:26px 0 0;max-width:400px;color:#fdf6ea}
+.nappe .etat-soir{grid-area:etat;justify-self:start;display:flex;align-items:center;gap:10px;margin:32px 0 0;padding:10px 20px;border-radius:99px;background:var(--b);font-weight:700;font-size:18px}
+.nappe .etat-soir i{width:12px;height:12px;border-radius:50%;background:#e2574c;flex:none}
+.nappe .etat-soir.ouvert i{background:#5cc07d}
+.nappe .agir{grid-area:agir;display:flex;flex-wrap:wrap;align-items:center;align-self:start;gap:14px 24px;margin-top:26px}
+.nappe .agir a{color:inherit;text-decoration:none;font-weight:700;font-size:22px;white-space:nowrap;padding:8px 0}
+.nappe .agir a:first-child{background:var(--s);color:var(--b);border-radius:99px;padding:19px 30px;font:400 20px/1 var(--gros);text-transform:uppercase}
+.nappe .agir a:first-child:hover{background:#fff}
+.nappe .agir a:last-child:hover{color:#fff}
+.nappe :focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+.nappe table{grid-area:jours;width:100%;border-collapse:separate;border-spacing:0 8px;position:relative}
+.nappe tbody tr{height:68px}
+.nappe thead th{font:500 36px/1.2 var(--plume);text-align:center;padding:0}
+.nappe thead th:first-child span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.nappe tbody th{width:99%;padding:13px 0 13px 22px;border-radius:18px 0 0 18px;font:400 26px/1 var(--gros);text-transform:uppercase;text-align:left}
+.nappe tbody th span{display:flex;align-items:center;gap:14px}
+.nappe tbody th span::after{content:"";flex:1;min-width:10px;border-bottom:2px dotted var(--s);transform:translateY(7px)}
+.nappe td{padding:13px 0 13px 12px;white-space:nowrap}
+.nappe td:last-child{padding-right:16px;border-radius:0 18px 18px 0}
+.nappe td span{display:block;box-sizing:border-box;min-width:130px;border:2px solid var(--s);border-radius:99px;padding:7px 14px;font-weight:600;font-size:19px;line-height:1.4;text-align:center}
+.nappe td:last-child span{min-width:176px}
+.nappe .ferme td{font-weight:600}
+.nappe .ferme td span{display:inline;border:0;padding:0}
+.nappe .auj>*{background:var(--b)}
+.nappe .auj td span{background:var(--s);color:var(--b)}
+.nappe .auj.ferme td span{background:none;color:inherit}
+
+.nappe .deco{position:absolute;max-width:none;height:auto;pointer-events:none}
+.nappe .pz{width:430px;left:calc(50% - 857px);bottom:-155px;filter:drop-shadow(0 12px 16px rgba(43,10,8,.5))}
+.nappe .f1{width:130px;right:-55px;top:-30px;rotate:24deg}
+.nappe .f2{width:52px;right:-78px;top:32px;rotate:-20deg}
+
+@media (max-width:1240px){.nappe .f1{right:-24px}.nappe .f2{display:none}.nappe .pz{left:-150px}}
+@media (max-width:1200px){
+  .nappe{padding:56px 24px 110px;background-size:56px 56px}
+  .nappe .carton{max-width:620px;padding:40px 30px 44px;grid-template:"titre" "texte" "etat" "jours" "agir"/minmax(0,1fr);border-radius:24px}
+  .nappe .carton::before{inset:10px;border-radius:16px}
+  .nappe h2{margin-top:18px;font-size:clamp(50px,15.2vw,94px)}
+  .nappe table{margin-top:28px}
+  .nappe .agir{margin-top:24px}
+  .nappe .pz{width:300px;left:auto;right:-96px;bottom:-104px}
+  .nappe .f1{width:92px;right:-14px;top:-22px}
+}
+@media (max-width:600px){
+  .nappe{padding:36px 14px 120px;background-size:40px 40px;font-size:18px}
+  .nappe .carton{padding:34px 22px 34px}
+  .nappe .mot{margin-top:18px}
+  .nappe .etat-soir{margin-top:22px;font-size:16px;padding:9px 16px}
+  .nappe table{border-spacing:0 4px;margin-top:20px}
+  .nappe tbody tr{height:50px}
+  .nappe thead th{font-size:27px}
+  .nappe tbody th{padding:9px 0 9px 9px;border-radius:13px 0 0 13px;font-size:clamp(13px,4vw,17px)}
+  .nappe tbody th span{gap:6px}
+  .nappe tbody th span::after{min-width:0;transform:translateY(4px)}
+  .nappe td{padding:9px 0 9px 6px}
+  .nappe td:last-child{padding-right:7px;border-radius:0 13px 13px 0}
+  .nappe td span,.nappe td:last-child span{min-width:0;padding:5px 8px;font-size:clamp(12px,3.6vw,15px);border-width:1.5px}
+  .nappe .agir a{font-size:20px}
+  .nappe .agir a:first-child{padding:17px 26px;font-size:18px}
+}
+@media (max-width:380px){
+  .nappe .carton{padding-inline:14px}
+  .nappe .carton::before{inset:6px}
+  .nappe tbody th{padding-left:7px}
+  .nappe tbody th span{gap:0}
+  .nappe tbody th span::after{display:none}
+  .nappe td span,.nappe td:last-child span{padding:5px 6px;font-size:11.5px}
+  .nappe td{padding-left:4px}
+}
+.nappe td.vide span{border-style:dashed;opacity:.75;font-weight:400}
+.nappe .etat-soir span{line-height:1.3}

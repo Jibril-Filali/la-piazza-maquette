@@ -1,0 +1,27 @@
+/* Accueil : premier écran (bandeau, vidéo, barre d'infos) */
+.bandeau{background:var(--sauce);color:#fff;font-size:16px}
+.bandeau .in{display:flex;align-items:center;gap:8px 20px;padding:2px var(--bord);max-width:1560px;margin:0 auto}
+.bandeau span{color:var(--sable)}
+.bandeau button{margin-left:auto;min-height:44px;background:none;border:0;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:0}
+.bandeau button:focus-visible{outline-color:#fff;outline-offset:-2px}
+.ecran{display:flex;flex-direction:column;min-height:calc(100svh - 140px)}
+.film{position:relative;flex:1;min-height:480px;display:grid;place-items:center;overflow:hidden;color:#fff;background:#1a0d08 url(../video/accueil.jpg) 60% 45%/cover}
+.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 45%;transition:opacity .7s linear}
+.film::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 62% 70% at 50% 52%,rgba(22,8,3,.74),rgba(22,8,3,.38) 70%,rgba(22,8,3,.24))}
+.film .mots{position:relative;z-index:1;text-align:center;padding:40px 20px}
+.film h1{font-size:clamp(42px,6vw,94px);line-height:1.12;margin:0 auto 18px;max-width:12em;color:#fff6e8;text-shadow:0 3px 14px rgba(0,0,0,.45)}
+.film p{font-size:clamp(18px,1.6vw,23px);line-height:1.4;font-weight:600;max-width:29em;margin:0 auto 26px;text-shadow:0 1px 8px rgba(0,0,0,.6);text-wrap:balance}
+.film .cta{justify-content:center}
+.film :focus-visible{outline-color:#fff}
+.infos{background:var(--white)}
+.infos .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px clamp(24px,4vw,64px);padding:20px var(--bord)}
+.infos p{margin:0}
+.etat{display:flex;align-items:center;gap:10px;font-weight:700}
+.etat i{width:14px;height:14px;border-radius:50%;background:var(--tomato);flex:none}
+.etat i.ouvert{background:#2c8a4b}
+@media (max-width:900px){
+  .bandeau{font-size:15px}.bandeau span{display:none}
+  .bandeau b{line-height:1.3}.bandeau button{flex:none;max-width:8em;text-align:right;line-height:1.25}
+  .ecran{min-height:calc(100svh - 200px)}.film{min-height:430px}
+  .infos .in{justify-content:flex-start;padding-block:16px}
+}
