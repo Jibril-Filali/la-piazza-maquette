@@ -1,166 +1,269 @@
-/* Les boissons en 3D : la section reste à l'écran pendant qu'on défile, la boisson tourne et change.
-   Les quatre objets (canette, gourde, bouteille, verre) sont dessinés en code avec three.js :
-   aucun modèle téléchargé, donc pas de droits à céder ni de crédit à afficher. Les étiquettes
-   sont génériques, sans marque. À remplacer par des photos ou des modèles des vrais produits
-   quand Stefano aura donné sa carte des boissons. */
+/* Les boissons en 3D (accueil) : un carrousel de canettes posées en arc, celle du milieu en avant
+   avec son nom en très grand dessous. On fait défiler la page pour passer d'une canette à l'autre ;
+   les flèches et la barre de couleur font la même chose.
+   Les canettes sont modélisées ici avec three.js (profil d'une canette 33 cl fine : fond bombé,
+   bord roulé, opercule et anneau) et éclairées par un petit studio de bandes lumineuses.
+   Les étiquettes sont dessinées en code avec le logo La Piazza : aucun modèle ni image téléchargés,
+   donc rien à créditer. Les six parfums sont des exemples en attendant la carte des boissons de Stefano. */
 (()=>{
 const zone=document.getElementById('boissons3d'); if(!zone||!window.THREE) return;
 const T=THREE, TAU=Math.PI*2, calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const BOISSONS=[
-  {cle:'boissons:Soda',nom:'Soda',mot:'Fraîche',ligne:'Bien fraîche, en canette',texte:'Le soda qui va avec la pizza. Servi frais, sur place ou à emporter.',fond:'#9b1a1a',obj:'canette',c1:'#c62c22',c2:'#fdf6ea'},
-  {cle:'boissons:Capri-Sun',nom:'Capri-Sun',mot:'Gourde',ligne:'La gourde avec sa paille',texte:'Le jus de fruits des enfants, et des grands. Il est aussi dans le menu Bambino.',fond:'#d8701c',obj:'gourde',c1:'#f6a531',c2:'#2b0a08'},
-  {cle:'boissons:Eau minérale',nom:'Eau minérale',mot:'Source',ligne:'En bouteille',texte:"Pour tout le repas, à partager à table ou à emporter avec votre commande.",fond:'#1f6680',obj:'bouteille',c1:'#bfe3ef',c2:'#1f6680'},
-  {cle:"boissons:Sirop à l'eau",nom:"Sirop à l'eau",mot:'Sirop',ligne:'Le sirop de votre choix',texte:"Allongé d'eau bien fraîche, avec des glaçons. Demandez les parfums du jour.",fond:'#2f7a4e',obj:'verre',c1:'#d8283f',c2:'#fdf6ea'}
+const petit=()=>innerWidth<700;
+
+const PARFUMS=[
+  {nom:'Cola',l1:'Cola',l2:'Italiana',gout:'Cola',dit:'Le classique, bien frais',fond:'#a3121a',encre:'#fdf6ea',lueur:'#e0242c'},
+  {nom:'Aranciata',l1:'Aranciata',l2:'Rossa',gout:'Orange',dit:"Soda à l'orange",fond:'#e5561a',encre:'#fdf6ea',lueur:'#ff7a2e'},
+  {nom:'Limonata',l1:'Limonata',l2:'Siciliana',gout:'Citron',dit:'Soda au citron',fond:'#e8b31f',encre:'#2b0a08',lueur:'#ffd23d'},
+  {nom:'Tè pesca',l1:'Tè alla',l2:'Pesca',gout:'Pêche',dit:'Thé glacé à la pêche',fond:'#d9774a',encre:'#2b0a08',lueur:'#ff9a66'},
+  {nom:'Pompelmo',l1:'Pompelmo',l2:'Rosa',gout:'Pamplemousse',dit:'Soda au pamplemousse rose',fond:'#c8365c',encre:'#fdf6ea',lueur:'#ff4f80'},
+  {nom:'Acqua frizzante',l1:'Acqua',l2:'Frizzante',gout:'Pétillante',dit:'Eau pétillante',fond:'#1c5d8c',encre:'#fdf6ea',lueur:'#3aa0e8'}
 ];
+const N=PARFUMS.length, PLACES=12;               // 12 canettes sur l'arc, chaque parfum deux fois
 const $=s=>zone.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-$('.b3-points').innerHTML=BOISSONS.map((b,i)=>`<button type="button" data-i="${i}" aria-label="${esc(b.nom)}"></button>`).join('');
 
-/* --- rendu --- */
-const toile=$('canvas'), R=new T.WebGLRenderer({canvas:toile,antialias:true,alpha:true});
-R.outputEncoding=T.sRGBEncoding; R.toneMapping=T.ACESFilmicToneMapping; R.toneMappingExposure=1.05;
-R.setPixelRatio(Math.min(devicePixelRatio,2));
-const S=new T.Scene(), C=new T.PerspectiveCamera(30,1,.1,50); C.position.set(0,0,9.2);
-// un petit studio pour les reflets : quelques panneaux lumineux, cuits une fois en carte d'environnement
-{const pm=new T.PMREMGenerator(R), st=new T.Scene(), m=c=>new T.MeshBasicMaterial({color:c,side:T.BackSide});
- st.add(new T.Mesh(new T.SphereGeometry(10,24,12),m(0x3a2a24)));
- [[0,6,0,8,1,0xffffff],[6,1,3,1,5,0xfff1dc],[-6,0,2,1,5,0xffe2c4],[0,-2,-7,6,3,0x9a7a66]].forEach(([x,y,z,w,h,c])=>{const p=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));p.position.set(x,y,z);p.lookAt(0,0,0);st.add(p)});
- S.environment=pm.fromScene(st,.04).texture; pm.dispose();}
-S.add(new T.HemisphereLight(0xfff4e6,0x2b0a08,.5));
-const soleil=new T.DirectionalLight(0xffffff,1.6); soleil.position.set(3,5,6); S.add(soleil);
-
-/* étiquettes dessinées sur un canvas */
-function etiquette(b,larg,haut,dessin){
-  const c=document.createElement('canvas'); c.width=larg; c.height=haut; const x=c.getContext('2d');
-  dessin(x,larg,haut,b); const t=new T.CanvasTexture(c); t.encoding=T.sRGBEncoding; t.anisotropy=8; return t;
+/* ---------- texte, barre et flèches ---------- */
+const nomEl=$('.b3-nom'), ditEl=$('.b3-dit'), numEl=$('.b3-num'), btn=$('.b3-commande');
+const barre=$('.b3-barre'), curseur=$('.b3-curseur');
+barre.style.setProperty('--degrade',`linear-gradient(90deg,${PARFUMS.map((p,i)=>`${p.lueur} ${Math.round(i/(N-1)*100)}%`).join(',')})`);
+let affiche=-1;
+function texte(i,direct){
+  if(i===affiche) return; const avant=affiche; affiche=i; const p=PARFUMS[i];
+  zone.style.setProperty('--b3-lueur',p.lueur);
+  numEl.textContent=`0${i+1} / 0${N}`;
+  btn.dataset.ajout='boissons:'+p.nom; btn.setAttribute('aria-label','Commander '+p.nom);
+  barre.setAttribute('aria-valuenow',i+1); barre.setAttribute('aria-valuetext',p.nom);
+  const html=`<span class="b3-l"><span>${p.l1}</span></span><span class="b3-l"><span>${p.l2}</span></span>`;
+  ditEl.textContent=p.dit+' · canette 33 cl';
+  if(direct||calme||!window.gsap||avant<0){nomEl.innerHTML=html;return}
+  const sens=i>avant?1:-1;
+  gsap.killTweensOf(nomEl.querySelectorAll('.b3-l > span'));
+  gsap.to(nomEl.querySelectorAll('.b3-l > span'),{yPercent:-110*sens,duration:.28,ease:'power2.in',stagger:.04,onComplete(){
+    if(affiche!==i) return; nomEl.innerHTML=html;
+    gsap.fromTo(nomEl.querySelectorAll('.b3-l > span'),{yPercent:110*sens},{yPercent:0,duration:.75,ease:'expo.out',stagger:.07});
+  }});
+  gsap.fromTo(ditEl,{opacity:0,y:10},{opacity:1,y:0,duration:.5,delay:.2,ease:'power2.out',overwrite:true});
 }
-const titre=(x,txt,cx,cy,taille,coul)=>{x.fillStyle=coul;x.textAlign='center';x.textBaseline='middle';x.font=`${taille}px "Gajraj One","Arial Black",sans-serif`;x.fillText(txt,cx,cy)};
-const plume=(x,txt,cx,cy,taille,coul)=>{x.fillStyle=coul;x.textAlign='center';x.textBaseline='middle';x.font=`500 ${taille}px "WindSong",cursive`;x.fillText(txt,cx,cy)};
-const metal=new T.MeshStandardMaterial({color:0xd9d4cc,metalness:1,roughness:.28});
 
-function canette(b){
+/* ---------- rendu ---------- */
+const toile=$('canvas');
+const R=new T.WebGLRenderer({canvas:toile,antialias:true,alpha:true,powerPreference:'high-performance'});
+R.outputEncoding=T.sRGBEncoding; R.toneMapping=T.ACESFilmicToneMapping; R.toneMappingExposure=1.15;
+R.setPixelRatio(Math.min(devicePixelRatio,petit()?2:1.75));
+const S=new T.Scene(), C=new T.PerspectiveCamera(24,1,.1,60);
+S.fog=new T.Fog(0x0a0706,10,17);
+
+/* Le studio : fond noir et bandes lumineuses, cuits une fois dans une carte d'environnement.
+   Ce sont ces bandes qui dessinent les longs reflets verticaux sur le métal. */
+{
+  const pm=new T.PMREMGenerator(R), st=new T.Scene();
+  st.background=new T.Color(0x020202);
+  const bande=(w,h,x,y,z,i,c=0xffffff)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,y*.3,0);st.add(m)};
+  bande(14,5,0,9,1,2.2);                 // grande boîte à lumière au-dessus
+  bande(1.3,14,-6.5,1,3.5,5,0xf2f6ff);   // bande froide à gauche
+  bande(.9,14,6.5,1,2.5,3.6,0xfff0dc);   // bande chaude à droite
+  bande(.5,12,-3.2,0,7,2.2);             // fine bande de face, côté gauche
+  bande(.7,12,5,0,-7,2.8);               // contre-jour à droite
+  bande(.7,12,-5,0,-7,2.2);              // contre-jour à gauche
+  bande(16,3,0,-8,0,.25,0xffd9b8);       // sol légèrement chaud
+  S.environment=pm.fromScene(st,0).texture; pm.dispose();
+}
+const cle=new T.DirectionalLight(0xffffff,1.1); cle.position.set(-3,6,8); S.add(cle);
+const lueur=new T.PointLight(0xff7a2e,0,12,1.6); lueur.position.set(0,-2.6,2.5); S.add(lueur);
+
+/* ---------- la canette ---------- */
+const V=(r,y)=>new T.Vector2(r,y);
+const Y0=-1.15, Y1=1.15;                         // zone imprimée : de la base du corps au col
+const corpsGeo=(()=>{const g=new T.LatheGeometry([V(.5,Y0),V(.5,.96),V(.498,1.0),V(.49,1.045),V(.474,1.09),V(.458,1.125),V(.447,1.15)],160);
+  g.rotateY(Math.PI);                            // la jointure de l'étiquette passe derrière
+  const pos=g.attributes.position, uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setY(i,(pos.getY(i)-Y0)/(Y1-Y0)); return g})();
+const fondGeo=new T.LatheGeometry([V(0,-1.07),V(.16,-1.09),V(.28,-1.14),V(.35,-1.2),V(.372,-1.245),V(.386,-1.262),V(.4,-1.26),V(.425,-1.24),V(.46,-1.205),V(.488,-1.175),V(.5,Y0)],96);
+const hautGeo=new T.LatheGeometry([V(.447,1.15),V(.447,1.175),V(.452,1.196),V(.453,1.213),V(.445,1.227),V(.431,1.23),V(.42,1.221),V(.416,1.203),V(.413,1.178),V(.405,1.161),V(.39,1.158),V(.335,1.16),V(.326,1.167),V(.302,1.169),V(.292,1.162),V(.2,1.163),V(0,1.165)],128);
+const alu=new T.MeshPhysicalMaterial({color:0xd4d6da,metalness:1,roughness:.24,clearcoat:.4,clearcoatRoughness:.2});
+const aluMat=new T.MeshPhysicalMaterial({color:0xc4c7cc,metalness:1,roughness:.34});
+// l'anneau d'ouverture : une plaque arrondie percée de deux trous
+const anneauGeo=(()=>{
+  const s=new T.Shape(), r=.075, L=.2;
+  s.moveTo(-r,0); s.absarc(0,0,r,Math.PI,0,true); s.lineTo(r,L); s.absarc(0,L,r,0,Math.PI,true); s.lineTo(-r,0);
+  const t1=new T.Path(); t1.absellipse(0,L+.005,.045,.034,0,TAU,false); s.holes.push(t1);
+  const t2=new T.Path(); t2.absarc(0,.0,.018,0,TAU,false); s.holes.push(t2);
+  const g=new T.ExtrudeGeometry(s,{depth:.008,bevelEnabled:true,bevelThickness:.004,bevelSize:.006,bevelSegments:3,curveSegments:24});
+  g.rotateX(-Math.PI/2); g.translate(0,1.178,0); return g})();
+const rivetGeo=new T.CylinderGeometry(.026,.03,.016,24); rivetGeo.translate(0,1.176,0);
+// le trait de découpe de l'ouverture, en goutte vers l'avant
+const decoupeGeo=(()=>{const pts=[];for(let k=0;k<64;k++){const a=k/64*TAU, rr=.09+.035*Math.cos(a);pts.push(new T.Vector3(Math.sin(a)*rr*1.15,1.171,.2+Math.cos(a)*rr*.8))}
+  return new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),96,.0045,6,true)})();
+
+/* gouttes de condensation (carte de relief partagée par toutes les canettes) */
+function gouttes(){
+  const w=1024,h=1024,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  const img=x.createImageData(w,h),d=img.data;for(let i=0;i<d.length;i+=4){d[i]=128;d[i+1]=128;d[i+2]=255;d[i+3]=255}
+  let graine=7; const hasard=()=>(graine=(graine*16807)%2147483647)/2147483647;
+  for(let n=0;n<900;n++){
+    const r=1.5+Math.pow(hasard(),2.2)*7, cx=hasard()*w, cy=hasard()*h, ry=r*(1.05+hasard()*.35);
+    for(let yy=Math.floor(cy-ry);yy<=cy+ry;yy++)for(let xx=Math.floor(cx-r);xx<=cx+r;xx++){
+      const dx=(xx-cx)/r, dy=(yy-cy)/ry, q=dx*dx+dy*dy; if(q>=1) continue;
+      const px=((xx%w)+w)%w, py=((yy%h)+h)%h, k=(py*w+px)*4, nz=Math.sqrt(1-q);
+      d[k]=128+dx*110; d[k+1]=128-dy*110; d[k+2]=128+nz*127;
+    }
+  }
+  x.putImageData(img,0,0); const t=new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; t.repeat.set(3,2); return t;
+}
+
+/* Étiquette : dessinée deux fois avec les mêmes formes, une fois en couleurs, une fois en
+   « matières » (vert = rugosité, bleu = métal) pour que l'encre, le blanc et l'alu nu ne brillent pas pareil. */
+const MAT={fond:[.36,.5],blanc:[.42,.06],encre:[.38,.3],alu:[.13,1]};
+let logo=null;
+function etiquette(p){
+  const W=petit()?1024:2048, H=Math.round(W*.6875), k=W/2048;
+  const faire=mode=>{
+    const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    const col=(genre,couleur)=>mode==='c'?couleur:`rgb(0,${Math.round(MAT[genre][0]*255)},${Math.round(MAT[genre][1]*255)})`;
+    // fond du parfum, un peu plus sombre en bas
+    x.fillStyle=col('fond',p.fond);x.fillRect(0,0,W,H);
+    if(mode==='c'){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,255,255,.10)');g.addColorStop(.55,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.28)');x.fillStyle=g;x.fillRect(0,0,W,H);
+      // la nappe à carreaux de la maison, en ton sur ton
+      const pas=46*k;x.fillStyle='rgba(0,0,0,.045)';for(let i=0;i*pas<W;i++)x.fillRect(i*pas*2,0,pas,H);for(let j=0;j*pas<H;j++)x.fillRect(0,j*pas*2,W,pas);}
+    // alu nu en haut (épaule et col) et en bas, avec deux filets
+    x.fillStyle=col('alu','#d6d8dc');x.fillRect(0,0,W,H*.058);x.fillRect(0,H*.972,W,H*.03);
+    x.fillRect(0,H*.085,W,5*k);x.fillRect(0,H*.935,W,5*k);
+    const encre=p.encre==='#2b0a08'?'encre':'blanc';
+    const ecrire=(txt,cx,cy,taille,police,genre,couleur,ang=-Math.PI/2,espace=0)=>{x.save();x.translate(cx,cy);x.rotate(ang);x.font=police.replace('#',taille*k+'px');
+      if('letterSpacing' in x) x.letterSpacing=espace*k+'px';x.textAlign='center';x.textBaseline='middle';x.fillStyle=col(genre,couleur);x.fillText(txt,0,0);x.restore()};
+    // grand logo vertical sur la face
+    if(logo){const L=H*.76,l=L*logo.height/logo.width;x.save();x.translate(W/2,H*.5);x.rotate(-Math.PI/2);
+      const m=document.createElement('canvas');m.width=Math.ceil(L);m.height=Math.ceil(l);const mx=m.getContext('2d');mx.drawImage(logo,0,0,L,l);mx.globalCompositeOperation='source-in';mx.fillStyle=col(encre,p.encre);mx.fillRect(0,0,L,l);
+      x.drawImage(m,-L/2,-l/2);x.restore()}
+    // à droite du logo : le goût, en colonne
+    ecrire(p.gout.toUpperCase(),W/2+455*k,H*.5,96,'800 # "Hanken Grotesk",sans-serif',encre,p.encre,-Math.PI/2,6);
+    ecrire(p.l1+' '+p.l2,W/2+548*k,H*.5,40,'italic 400 # "Hanken Grotesk",sans-serif',encre,p.encre,-Math.PI/2,2);
+    // à gauche : contenance
+    ecrire('33 cl',W/2-450*k,H*.78,58,'800 # "Hanken Grotesk",sans-serif',encre,p.encre);
+    ecrire('SERVIR BIEN FRAIS',W/2-450*k,H*.36,30,'700 # "Hanken Grotesk",sans-serif',encre,p.encre,-Math.PI/2,5);
+    // le dos : adresse, code-barres décoratif
+    const dos=W*.06;
+    ecrire('PIZZERIA LA PIAZZA',dos,H*.5,34,'800 # "Hanken Grotesk",sans-serif',encre,p.encre,-Math.PI/2,6);
+    ecrire('Rue Général Saussier · Troyes',dos+52*k,H*.5,28,'400 # "Hanken Grotesk",sans-serif',encre,p.encre,-Math.PI/2,1);
+    ecrire('Canette recyclable',dos+96*k,H*.5,24,'400 # "Hanken Grotesk",sans-serif',encre,p.encre,-Math.PI/2,1);
+    const bx=W*.93,by=H*.62,bw=110*k,bh=250*k;x.fillStyle=col('blanc','#fdf6ea');x.fillRect(bx-bw/2,by-bh/2,bw,bh);
+    let g2=11;x.fillStyle=col('encre','#1a1210');for(let yy=by-bh/2+16*k;yy<by+bh/2-30*k;){const e=(1+(g2=(g2*7+3)%11)%4)*2.2*k;x.fillRect(bx-bw/2+12*k,yy,bw-24*k,e);yy+=e+(1+g2%3)*2.4*k}
+    const t=new T.CanvasTexture(c);if(mode==='c')t.encoding=T.sRGBEncoding;t.anisotropy=R.capabilities.getMaxAnisotropy();return t;
+  };
+  return {c:faire('c'),m:faire('m')};
+}
+
+const cadre=new T.Group(); S.add(cadre);
+const boites=[];
+let nappeGouttes=null;
+function canette(p,etq){
   const g=new T.Group();
-  const tex=etiquette(b,1024,512,(x,w,h)=>{
-    x.fillStyle=b.c1;x.fillRect(0,0,w,h);
-    x.fillStyle=b.c2;for(let i=0;i<4;i++){x.fillRect(0,h*.1+i*16,w,6)} x.fillRect(0,h*.86,w,10);
-    for(const k of [0,.5]){plume(x,'La Piazza',w*(k+.25),h*.3,70,b.c2);titre(x,'SODA',w*(k+.25),h*.58,150,b.c2);x.font='600 34px "Hanken Grotesk",sans-serif';x.fillText('33 cl · bien frais',w*(k+.25),h*.78)}
+  const mat=new T.MeshPhysicalMaterial({map:etq.c,metalnessMap:etq.m,roughnessMap:etq.m,metalness:1,roughness:1,
+    clearcoat:1,clearcoatRoughness:.1,clearcoatNormalMap:nappeGouttes,clearcoatNormalScale:new T.Vector2(.22,.22)});
+  g.add(new T.Mesh(corpsGeo,mat),new T.Mesh(fondGeo,aluMat),new T.Mesh(hautGeo,alu));
+  const a=new T.Mesh(anneauGeo,alu);a.rotation.y=.35;g.add(a,new T.Mesh(rivetGeo,alu),new T.Mesh(decoupeGeo,aluMat));
+  const pivot=new T.Group(); pivot.add(g); cadre.add(pivot);
+  pivot.userData={mat,g,phase:Math.random()*TAU,tour:Math.random()*TAU};
+  return pivot;
+}
+
+/* ---------- placement en arc ---------- */
+let cur=0, vise=0, entree=calme?1:0;
+const lisse=v=>{v=Math.max(0,Math.min(1,v));return 1-Math.pow(1-v,3)};
+const pos={pas:1.5,rec:.6,leve:.06,taille:.78,haut:.52};
+function place(t,dt=0){
+  boites.forEach((b,j)=>{
+    let rel=j-cur; rel=((rel%PLACES)+PLACES*1.5)%PLACES-PLACES/2;   // de -6 à +6
+    const a=Math.abs(rel), s=Math.sign(rel), u=b.userData;
+    const x=s*(a*pos.pas-Math.max(0,a-1)*a*.06*pos.pas);
+    const z=1.3-Math.pow(a,1.15)*pos.rec;
+    const y=pos.haut+Math.min(a,1)*pos.leve+Math.sin(j*1.7)*.18*Math.min(a,1)+(calme?0:Math.sin(t*.0011+u.phase)*.05);
+    const e=lisse(entree*1.8-a*.16);                              // arrivée : les canettes montent l'une après l'autre
+    b.position.set(x,y-(1-e)*5,z);
+    const avant=Math.max(0,1-a);                                  // 1 pour la canette du milieu
+    b.rotation.z=.2*avant+(1-avant)*(Math.sin(j*2.3)*.28-.06*s)+(1-e)*1.4*(s||1);
+    b.rotation.x=.18*avant-(1-avant)*.32;
+    // les canettes de côté tournent doucement sur elles-mêmes ; celle du milieu revient face au public
+    if(!calme) u.tour+=dt*.35*(1-avant);
+    const face=Math.round(u.tour/TAU)*TAU+(calme?0:Math.sin(t*.0006+u.phase)*.3);
+    u.g.rotation.y=u.tour+(face-u.tour)*lisse(avant*1.15)-rel*.5;
+    b.scale.setScalar(pos.taille*(.92+.2*avant));
+    const vue=Math.max(0,1-Math.max(0,a-4.2)/.8);
+    b.visible=vue>0;
+    const sombre=Math.min(1,a/1.1); u.mat.envMapIntensity=1.25-.95*sombre; u.mat.color.setScalar(1-.78*sombre);
   });
-  tex.wrapS=T.RepeatWrapping;tex.offset.x=.25;
-  const corps=new T.Mesh(new T.CylinderGeometry(.62,.62,1.9,64,1,true),new T.MeshStandardMaterial({map:tex,metalness:.55,roughness:.32}));
-  g.add(corps);
-  const bas=new T.LatheGeometry([[0,-1.13],[.46,-1.13],[.56,-1.09],[.62,-.95]].map(([r,y])=>new T.Vector2(r,y)),64);
-  const haut=new T.LatheGeometry([[.62,.95],[.6,1.02],[.5,1.12],[.5,1.17],[.46,1.17],[.44,1.13],[0,1.13]].map(([r,y])=>new T.Vector2(r,y)),64);
-  g.add(new T.Mesh(bas,metal),new T.Mesh(haut,metal));
-  const anneau=new T.Mesh(new T.TorusGeometry(.13,.025,8,24),metal); anneau.rotation.x=Math.PI/2; anneau.position.set(.12,1.15,0); g.add(anneau);
-  return g;
-}
-function gourde(b){
-  const g=new T.Group(), W=1.6, H=2.2;
-  const devant=etiquette(b,512,704,(x,w,h)=>{
-    const d=x.createLinearGradient(0,0,0,h);d.addColorStop(0,'#ffd36a');d.addColorStop(1,b.c1);x.fillStyle=d;x.fillRect(0,0,w,h);
-    x.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<9;i++){x.beginPath();x.arc(60+i*55,h*.2+Math.sin(i)*40,18+i%3*8,0,TAU);x.fill()}
-    x.fillStyle='#fdf6ea';x.beginPath();x.ellipse(w/2,h*.55,w*.4,h*.2,0,0,TAU);x.fill();
-    plume(x,'La Piazza',w/2,h*.45,64,b.c2);titre(x,'JUS',w/2,h*.58,120,'#d8701c');
-    x.fillStyle=b.c2;x.font='600 30px "Hanken Grotesk",sans-serif';x.fillText('orange · multifruit',w/2,h*.69);
-    x.fillStyle='rgba(43,10,8,.18)';x.fillRect(0,0,w,26);x.fillRect(0,h-26,w,26);
-  });
-  const geo=(sens)=>{const p=new T.PlaneGeometry(W,H,32,40),a=p.attributes.position;
-    for(let i=0;i<a.count;i++){const u=a.getX(i)/(W/2),v=a.getY(i)/(H/2);a.setZ(i,sens*.32*Math.pow(Math.max(0,1-u*u),.6)*Math.pow(Math.max(0,1-Math.pow(Math.abs(v),3)),.7))}
-    p.computeVertexNormals();return p};
-  const mat=new T.MeshStandardMaterial({map:devant,metalness:.35,roughness:.35});
-  const dos=new T.MeshStandardMaterial({color:b.c1,metalness:.35,roughness:.4,side:T.BackSide});
-  g.add(new T.Mesh(geo(1),mat),new T.Mesh(geo(-1),dos));
-  const soudure=new T.Mesh(new T.BoxGeometry(W,.12,.04),new T.MeshStandardMaterial({color:0xd8b27a,metalness:.5,roughness:.5}));soudure.position.y=H/2-.02;g.add(soudure);
-  const paille=new T.Mesh(new T.CylinderGeometry(.035,.035,1.4,12),new T.MeshStandardMaterial({color:0xfdf6ea,roughness:.4}));paille.position.set(.38,1.35,.05);paille.rotation.z=-.35;g.add(paille);
-  return g;
-}
-function bouteille(b){
-  const g=new T.Group();
-  const prof=[[0,-1.25],[.5,-1.25],[.58,-1.17],[.6,-1],[.6,.35],[.52,.62],[.3,.92],[.22,1.05],[.22,1.2],[0,1.2]].map(([r,y])=>new T.Vector2(r,y));
-  const verre=new T.MeshPhysicalMaterial({color:0xd9f0f7,metalness:0,roughness:.06,transmission:.92,thickness:.6,ior:1.4,transparent:true,opacity:.95});
-  g.add(new T.Mesh(new T.LatheGeometry(prof,64),verre));
-  const eau=new T.Mesh(new T.LatheGeometry(prof.slice(0,6).map(v=>new T.Vector2(v.x*.94,v.y*.98)),64),new T.MeshPhysicalMaterial({color:0x9fd3e6,roughness:.1,transmission:.7,transparent:true,opacity:.55}));g.add(eau);
-  const tex=etiquette(b,1024,320,(x,w,h)=>{x.fillStyle='#fdf6ea';x.fillRect(0,0,w,h);x.fillStyle=b.c2;x.fillRect(0,0,w,14);x.fillRect(0,h-14,w,14);
-    for(const k of [0,.5]){plume(x,'La Piazza',w*(k+.25),h*.33,56,b.c2);titre(x,'EAU',w*(k+.25),h*.66,110,b.c2)}});
-  tex.wrapS=T.RepeatWrapping;tex.offset.x=.25;
-  const bande=new T.Mesh(new T.CylinderGeometry(.615,.615,.9,64,1,true),new T.MeshStandardMaterial({map:tex,roughness:.6}));bande.position.y=-.35;g.add(bande);
-  const bouchon=new T.Mesh(new T.CylinderGeometry(.25,.25,.22,32),new T.MeshStandardMaterial({color:0x1f6680,roughness:.5}));bouchon.position.y=1.3;g.add(bouchon);
-  return g;
-}
-function verre(b){
-  const g=new T.Group();
-  const prof=[[0,-1.05],[.5,-1.05],[.55,-1],[.68,1.05],[.64,1.05],[.51,-.92],[0,-.92]].map(([r,y])=>new T.Vector2(r,y));
-  g.add(new T.Mesh(new T.LatheGeometry(prof,64),new T.MeshPhysicalMaterial({color:0xffffff,roughness:.04,transmission:.95,thickness:.3,ior:1.45,transparent:true,opacity:.9})));
-  const liq=[[0,-.9],[.5,-.9],[.62,.6],[0,.6]].map(([r,y])=>new T.Vector2(r,y));
-  g.add(new T.Mesh(new T.LatheGeometry(liq,64),new T.MeshStandardMaterial({color:b.c1,roughness:.18,metalness:0,emissive:b.c1,emissiveIntensity:.18})));
-  const glace=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.2,transmission:.8,transparent:true,opacity:.7});
-  [[.15,.45,.1,.4],[-.2,.38,-.1,-.3],[.02,.5,-.22,.9]].forEach(([x,y,z,r])=>{const c=new T.Mesh(new T.BoxGeometry(.34,.3,.34),glace);c.position.set(x,y,z);c.rotation.set(r,r*1.3,0);g.add(c)});
-  const paille=new T.Mesh(new T.CylinderGeometry(.04,.04,2.2,12),new T.MeshStandardMaterial({color:0xfdf6ea,roughness:.4}));paille.position.set(.25,.75,0);paille.rotation.z=-.28;g.add(paille);
-  const citron=new T.Mesh(new T.CylinderGeometry(.32,.32,.05,32),new T.MeshStandardMaterial({color:0xf3d34a,roughness:.5}));citron.position.set(-.55,1.02,0);citron.rotation.set(Math.PI/2,0,.3);g.add(citron);
-  return g;
-}
-const FAB={canette,gourde,bouteille,verre};
-
-/* petites bulles qui montent */
-const bulles=new T.Group(); S.add(bulles);
-const mb=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.1,transmission:.6,transparent:true,opacity:.5});
-for(let i=0;i<26;i++){const m=new T.Mesh(new T.SphereGeometry(.05+Math.random()*.09,12,8),mb);m.position.set((Math.random()-.5)*5,(Math.random()-.5)*5,(Math.random()-.5)*2-1);m.userData.v=.004+Math.random()*.01;bulles.add(m)}
-
-let objets=[], actuel=-1, tourne=0, cible=0, vu=false;
-const porte=new T.Group(); S.add(porte);
-async function preparer(){
-  try{await Promise.all([document.fonts.load('80px "Gajraj One"'),document.fonts.load('500 60px "WindSong"'),document.fonts.load('600 30px "Hanken Grotesk"')])}catch{}
-  objets=BOISSONS.map(b=>{const o=FAB[b.obj](b);o.visible=false;porte.add(o);return o});
-  montrer(0,true);
 }
 
-/* --- texte et couleur --- */
-const nb=BOISSONS.length;
-function montrer(i,direct){
-  if(i===actuel) return; const avant=actuel; actuel=i; const b=BOISSONS[i];
-  zone.style.setProperty('--b3-fond',b.fond);
-  $('.b3-num').textContent=`0${i+1} / 0${nb}`;
-  $('.b3-nom').textContent=b.nom; $('.b3-ligne').textContent=b.ligne; $('.b3-texte').textContent=b.texte;
-  $('.b3-mot').textContent=b.mot;
-  const bt=$('.b3-commande'); bt.dataset.ajout=b.cle; bt.setAttribute('aria-label','Commander '+b.nom);
-  zone.querySelectorAll('.b3-points button').forEach((p,k)=>p.setAttribute('aria-current',k===i?'true':'false'));
-  if(!objets.length) return;
-  const o=objets[i];
-  if(direct||calme||!window.gsap){objets.forEach((x,k)=>{x.visible=k===i;x.scale.setScalar(1)});return}
-  const a=objets[avant];
-  gsap.killTweensOf([a.scale,o.scale]);
-  gsap.to(a.scale,{x:.01,y:.01,z:.01,duration:.35,ease:'back.in(2)',onComplete:()=>{a.visible=false}});
-  o.visible=true;o.scale.setScalar(.01);o.rotation.y=-Math.PI;
-  gsap.to(o.scale,{x:1,y:1,z:1,duration:.7,delay:.25,ease:'back.out(1.8)'});
-  gsap.to(o.rotation,{y:0,duration:1.1,delay:.2,ease:'expo.out'});
-  gsap.fromTo(zone.querySelectorAll('.b3-texte-bloc > *'),{y:24,opacity:0},{y:0,opacity:1,stagger:.06,duration:.6,ease:'expo.out',overwrite:true});
-  gsap.fromTo($('.b3-mot'),{yPercent:30,opacity:0},{yPercent:0,opacity:1,duration:.8,ease:'expo.out',overwrite:true});
-}
-
-/* --- défilement : la section est épinglée, chaque quart de défilement montre une boisson --- */
+/* ---------- défilement ---------- */
 let st=null;
+const versIndex=i=>{
+  i=Math.max(0,Math.min(N-1,i));
+  if(st){scrollTo({top:st.start+(st.end-st.start)*i/(N-1),behavior:calme?'auto':'smooth'})} else {vise=i}
+};
 if(window.gsap&&window.ScrollTrigger&&!calme){
-  gsap.registerPlugin(ScrollTrigger); zone.classList.add('epingle');
-  st=ScrollTrigger.create({trigger:zone,start:'top top',end:()=>'+='+innerHeight*nb,pin:true,scrub:true,invalidateOnRefresh:true,
-    onUpdate(s){cible=s.progress*TAU*1.5; montrer(Math.min(nb-1,Math.floor(s.progress*nb*.999)))}});
+  gsap.registerPlugin(ScrollTrigger);
+  st=ScrollTrigger.create({trigger:zone,start:'top top',end:()=>'+='+innerHeight*.75*(N-1),pin:true,invalidateOnRefresh:true,
+    snap:{snapTo:1/(N-1),duration:{min:.25,max:.7},delay:.12,ease:'power2.inOut'},
+    onUpdate(s){vise=s.progress*(N-1)}});
 }
-zone.querySelector('.b3-points').addEventListener('click',e=>{const p=e.target.closest('button');if(!p)return;const i=+p.dataset.i;
-  if(st){const y=st.start+(st.end-st.start)*((i+.5)/nb);scrollTo({top:y,behavior:'smooth'})} else montrer(i)});
+$('.b3-avant').addEventListener('click',()=>versIndex(Math.round(vise)-1));
+$('.b3-apres').addEventListener('click',()=>versIndex(Math.round(vise)+1));
+barre.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(d){e.preventDefault();versIndex(Math.round(vise)+d)}
+  if(e.key==='Home'){e.preventDefault();versIndex(0)} if(e.key==='End'){e.preventDefault();versIndex(N-1)}});
+{let glisse=false;
+ const lire=e=>{const r=barre.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(N-1)};
+ barre.addEventListener('pointerdown',e=>{glisse=true;barre.setPointerCapture(e.pointerId);versIndex(Math.round(lire(e)))});
+ barre.addEventListener('pointermove',e=>{if(glisse) versIndex(Math.round(lire(e)))});
+ barre.addEventListener('pointerup',()=>{glisse=false});}
 
-/* --- boucle, seulement quand la section est à l'écran --- */
-const base={x:0,y:0,s:1};
-function taille(){const r=toile.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height);R.setSize(w,h,false);C.aspect=w/h;C.fov=w/h<.8?38:30;C.updateProjectionMatrix();
-  const large=w/h>1.05; base.x=large?Math.min(2.1,1.05*w/h):0; base.y=large?-.1:.15; base.s=large?1.08:1.05; porte.scale.setScalar(base.s); bulles.position.x=base.x}
-addEventListener('resize',taille); taille();
-let t0=0;
-function boucle(t){
-  if(!vu) return; requestAnimationFrame(boucle);
-  const dt=Math.min(.05,(t-t0)/1000||0); t0=t;
-  tourne+=(cible-tourne)*.08;
-  porte.rotation.y=tourne+(calme?0:t*.00035); porte.position.x=base.x; porte.position.y=base.y+(calme?0:Math.sin(t*.0012)*.08); porte.rotation.z=calme?0:Math.sin(t*.0009)*.05;
-  if(!calme) bulles.children.forEach(m=>{m.position.y+=m.userData.v*60*dt*1.2;if(m.position.y>2.8)m.position.y=-2.8});
-  R.render(S,C);
+/* la souris penche un peu la scène ; sur téléphone, on peut aussi glisser le doigt de côté */
+const souris={x:0,y:0,vx:0,vy:0};
+if(!calme) zone.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=zone.getBoundingClientRect();souris.vx=(e.clientX-r.left)/r.width*2-1;souris.vy=(e.clientY-r.top)/r.height*2-1});
+{let x0=null,y0=0;
+ zone.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+ zone.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5) versIndex(Math.round(vise)+(dx<0?1:-1))},{passive:true});}
+if(!calme&&window.gsap){
+  const go=()=>gsap.to({v:0},{v:1,duration:1.9,ease:'none',onUpdate(){entree=this.targets()[0].v}});
+  if(window.ScrollTrigger) ScrollTrigger.create({trigger:zone,start:'top 65%',once:true,onEnter:go}); else go();
+} else entree=1;
+
+/* ---------- taille ---------- */
+function taille(){
+  const r=toile.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height),asp=w/h;
+  R.setSize(w,h,false); C.aspect=asp;
+  if(asp<.8){C.fov=30;pos.pas=1.05;pos.rec=.7;pos.taille=.6;pos.haut=.62;C.position.set(0,.55,9.4)}       // téléphone : la canette du milieu et ses voisines
+  else{C.fov=24;pos.pas=1.5;pos.rec=.6;pos.taille=.78;pos.haut=.52;C.position.set(0,.65,11.6)}
+  C.lookAt(0,asp<.8?.05:.15,0); C.updateProjectionMatrix();
 }
-new IntersectionObserver(([e])=>{vu=e.isIntersecting; if(vu){taille();t0=performance.now();requestAnimationFrame(boucle)}},{rootMargin:'100px'}).observe(zone);
+addEventListener('resize',taille);
+
+/* ---------- boucle, seulement quand la section est à l'écran ---------- */
+let vu=false, pret=false, t0=0, fige=false;
+const lc=new T.Color();
+function image(t){
+  const dt=Math.min(.05,(t-t0)/1000||.016); t0=t;
+  cur+=(vise-cur)*(1-Math.exp(-dt*(calme?30:6)));
+  const i=Math.round(Math.max(0,Math.min(N-1,cur)));
+  texte(i);
+  curseur.style.left=(cur/(N-1)*100)+'%';
+  lc.set(PARFUMS[i].lueur); lueur.color.lerp(lc,.06); lueur.intensity+=(2.2-lueur.intensity)*.05;
+  souris.x+=(souris.vx-souris.x)*.05; souris.y+=(souris.vy-souris.y)*.05;
+  cadre.rotation.y=souris.x*.07; cadre.rotation.x=souris.y*.04;
+  place(t,dt); R.render(S,C);
+}
+function boucle(t){if(!vu||!pret||fige) return; requestAnimationFrame(boucle); image(t)}
+function lancer(){if(vu&&pret){taille();t0=performance.now();requestAnimationFrame(boucle)}}
+new IntersectionObserver(([e])=>{vu=e.isIntersecting;lancer()},{rootMargin:'150px'}).observe(zone);
+
+async function preparer(){
+  texte(0,true);
+  const img=new Image(); img.src='../logo/logo-la-piazza-blanc.svg';
+  try{await Promise.all([img.decode(),document.fonts.load('800 60px "Hanken Grotesk"'),document.fonts.load('italic 400 40px "Hanken Grotesk"')]);logo=img}catch{}
+  nappeGouttes=gouttes();
+  const etq=PARFUMS.map(etiquette);
+  for(let j=0;j<PLACES;j++) boites.push(canette(PARFUMS[j%N],etq[j%N]));
+  R.compile(S,C); pret=true; zone.classList.add('pret'); lancer();
+}
 preparer();
+// pour les captures : figer la boucle et rendre une image précise
+window.__b3={figer(){fige=true;entree=1},aller(i){vise=cur=i},image(t){taille();lueur.intensity=2.2;image(t)}};
 })();

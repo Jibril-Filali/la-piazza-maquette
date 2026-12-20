@@ -58,6 +58,6 @@ window.RAYONS=[
 ['desserts','Desserts',true,'',[
   ['Tiramisu','',7],['Crème brûlée','',6.8],['Trio de panna cotta','Caramel beurre salé, chocolat, framboise',6.8],['Fromage blanc','Coulis de fruits rouges',4.6],
   ['Tarte fine aux pommes','Avec une boule de glace vanille',6.8],['Moelleux au chocolat','Boule de glace vanille et crème fouettée',7]]],
-['boissons','Boissons',true,'Prix à reprendre sur votre carte des boissons. Le vin, la bière, les cocktails et le café se prennent à table.',[
-  ['Eau minérale','',null],['Capri-Sun','',null],["Sirop à l'eau",'',null],['Soda','Exemple à remplacer par vos sodas',null]]]
+['boissons','Boissons',true,'Prix à reprendre sur votre carte des boissons. Les canettes sont des exemples, à remplacer par vos boissons. Le vin, la bière, les cocktails et le café se prennent à table.',[
+  ['Eau minérale','',null],['Capri-Sun','',null],["Sirop à l'eau",'',null],['Cola','Canette 33 cl',null],['Aranciata','Soda à l\'orange, canette 33 cl',null],['Limonata','Soda au citron, canette 33 cl',null],['Tè pesca','Thé glacé à la pêche, canette 33 cl',null],['Pompelmo','Soda au pamplemousse rose, canette 33 cl',null],['Acqua frizzante','Eau pétillante, canette 33 cl',null]]]
 ];

@@ -68,18 +68,20 @@
   <div class="cta" style="margin-top:34px"><a class="btn clair" href="carte.html#entrees">Voir les entrées, pâtes et desserts</a></div>
 </div></section>
 <section class="boissons3d" id="boissons3d" aria-label="Les boissons"><div class="b3-scene">
-  <p class="b3-mot" aria-hidden="true"></p>
   <canvas aria-hidden="true"></canvas>
-  <div class="b3-texte-bloc">
+  <div class="b3-haut">
     <p class="b3-sur">Et pour boire ?<span>bien frais</span></p>
-    <p class="b3-num"></p>
-    <h2 class="b3-nom"></h2>
-    <p class="b3-ligne"></p>
-    <p class="b3-texte"></p>
-    <div class="b3-agir"><button class="b3-commande" type="button" data-ajout="">Je commande</button><span class="b3-prix">Prix à confirmer</span></div>
+    <p class="b3-num" aria-live="polite"></p>
   </div>
-  <div class="b3-points" role="group" aria-label="Choisir une boisson"></div>
-  <p class="b3-note">Vin, bière, cocktails et café se prennent à table.</p>
+  <button class="b3-fleche b3-avant" type="button" aria-label="Canette précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
+  <button class="b3-fleche b3-apres" type="button" aria-label="Canette suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
+  <div class="b3-bas">
+    <h2 class="b3-nom" aria-live="polite"></h2>
+    <div class="b3-agir"><p class="b3-dit"></p><button class="b3-commande" type="button" data-ajout="">Je commande</button><span class="b3-prix">Prix à confirmer</span></div>
+    <div class="b3-barre" role="slider" tabindex="0" aria-label="Choisir une boisson" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><i class="b3-curseur"></i></div>
+    <p class="b3-indice">Faites défiler pour découvrir</p>
+  </div>
+  <p class="b3-note">Aussi à la carte&nbsp;: <button type="button" data-ajout="boissons:Eau minérale">eau minérale</button>, <button type="button" data-ajout="boissons:Capri-Sun">Capri-Sun</button>, <button type="button" data-ajout="boissons:Sirop à l'eau">sirop à l'eau</button>. Vin, bière, cocktails et café se prennent à table.</p>
 </div></section>
 <section class="nappe"><div class="carton">
   <h2>On sert <span>ce soir ?</span></h2>
