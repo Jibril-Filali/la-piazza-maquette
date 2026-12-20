@@ -54,6 +54,7 @@
 .pied .bas a{text-underline-offset:3px}
 .pied .bas .mojf{flex-basis:100%;text-align:center;opacity:.7;font-size:14px}
 .pied .bas .mojf a{opacity:1;margin-left:6px}
+.pied .bas .mojf a.par-mojf{margin-left:0;color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:700}
 
 /* écrans d'ordinateur moyens (1221 à 1600 px) : le numéro doit rester entier à droite du logo */
 @media (min-width:1221px) and (max-width:1600px){
