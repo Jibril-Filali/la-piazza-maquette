@@ -321,20 +321,23 @@ function place(t,dt=0){
 
 /* ---------- défilement ---------- */
 let st=null;
-const versIndex=i=>{
-  i=Math.max(0,Math.min(N-1,i));
-  if(st){scrollTo({top:st.start+(st.end-st.start)*i/(N-1),behavior:calme?'auto':'smooth'})} else {vise=i}
-};
+// Le carrousel tourne sans fin : la page qui défile fait avancer d'un cran par boisson, et les flèches,
+// les traits et le doigt ajoutent des crans en plus, dans un sens ou dans l'autre. Après la 11e revient la 1re.
+const mod=(n,m)=>((n%m)+m)%m;
+let defil=0, decal=0;
+const vers=()=>{vise=defil+decal};
+const tourner=d=>{decal+=d;vers()};
+const versIndex=i=>{let d=mod(i-Math.round(vise),N);if(d>N/2)d-=N;tourner(d)};   // le plus court chemin
 if(window.gsap&&window.ScrollTrigger&&!calme){
   gsap.registerPlugin(ScrollTrigger);
   st=ScrollTrigger.create({trigger:zone,start:'top top',end:()=>'+='+innerHeight*.75*(N-1),pin:true,invalidateOnRefresh:true,
     snap:{snapTo:1/(N-1),duration:{min:.25,max:.7},delay:.12,ease:'power2.inOut'},
-    onUpdate(s){vise=s.progress*(N-1)}});
+    onUpdate(s){defil=s.progress*(N-1);vers()}});
 }
-$('.b3-avant').addEventListener('click',()=>versIndex(Math.round(vise)-1));
-$('.b3-apres').addEventListener('click',()=>versIndex(Math.round(vise)+1));
+$('.b3-avant').addEventListener('click',()=>tourner(-1));
+$('.b3-apres').addEventListener('click',()=>tourner(1));
 choix.addEventListener('click',e=>{const b=e.target.closest('button');if(b) versIndex(+b.dataset.i)});
-choix.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;e.preventDefault();const i=Math.max(0,Math.min(N-1,Math.round(vise)+d));versIndex(i);traits[i].focus()});
+choix.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;e.preventDefault();tourner(d);traits[mod(Math.round(vise),N)].focus()});
 
 /* la souris penche un peu la scène ; sur téléphone, on peut aussi glisser le doigt de côté */
 const souris={x:0,y:0,vx:0,vy:0};
@@ -342,7 +345,7 @@ if(!calme) zone.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')re
 {let x0=null,y0=0;
  zone.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
  zone.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
-   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5) versIndex(Math.round(vise)+(dx<0?1:-1))},{passive:true});}
+   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5) tourner(dx<0?1:-1)},{passive:true});}
 if(!calme&&window.gsap){
   const go=()=>gsap.to({v:0},{v:1,duration:1.9,ease:'none',onUpdate(){entree=this.targets()[0].v}});
   if(window.ScrollTrigger) ScrollTrigger.create({trigger:zone,start:'top 65%',once:true,onEnter:go}); else go();
@@ -366,7 +369,7 @@ const lc=new T.Color();
 function image(t){
   const dt=Math.min(.05,(t-t0)/1000||.016); t0=t;
   cur+=(vise-cur)*(1-Math.exp(-dt*(calme?30:6)));
-  const i=Math.round(Math.max(0,Math.min(N-1,cur)));
+  const i=mod(Math.round(cur),N);
   texte(i);
   lc.set(BOISSONS[i].lueur); lueur.color.lerp(lc,.06); lueur.intensity+=(2.2-lueur.intensity)*.05;
   souris.x+=(souris.vx-souris.x)*.05; souris.y+=(souris.vy-souris.y)*.05;
