@@ -22,6 +22,7 @@ async function montrer(nom,base){
 /* place de la pizza : grande et coupée par le bord en haut de l'affiche, puis posée à droite de la carte */
 function place(){
   const h=2*6*Math.tan(14*Math.PI/180)/2,w=h*W/H, ouv=racine.classList.contains('ouverte');
+  if(fp){ if(petit.matches){const e=Math.min(.78*w,.36*h);return{x:0,y:h*.5,e,i:.85,q:1}} const e=Math.min(w*.34,h*.62);return{x:-w*.46,y:-h*.02,e,i:.92,q:1} }
   if(petit.matches){ if(ouv){const e=Math.min(.86*w,.62*h);return{x:0,y:h*.42,e,i:.75}} const e=w*.74;return{x:w*.48,y:h-e*.42,e,i:1.15}}
   const haut=$('carte').getBoundingClientRect().top, p=Math.max(0,Math.min(1,1-(haut-H*.35)/(H*.5))), q=p*p*(3-2*p);
   const e1=Math.min(w*.36,h*.6), e0=Math.min(w*.44,h*.95), mix=(a,b)=>a+(b-a)*q;
@@ -39,7 +40,7 @@ function dessiner(t){
   if(actuelle){const u=actuelle.userData;u.ent=doux(u.ent,1,5.5,dt);u.ecart=doux(u.ecart,coupe?1:0,u.ent>.8?6:3,dt);u.sens=(1-u.ent)*-3.4;pose(actuelle,.25+.75*u.ent,(1-u.ent)*-2.2)}
   sortantes=sortantes.filter(p=>{const u=p.userData;u.sort+=dt*(calme?99:2.6);u.ecart+=dt*3.2;u.sens=(u.sens||0)+dt*2;if(u.sort>=1){S.s.remove(p);p.traverse(o=>o.geometry&&o.geometry.dispose());return false}pose(p,1-u.sort*u.sort,u.sort*u.sort*1.1);return true});
   S.r.render(S.s,S.cam);
-  const bas=innerHeight-document.querySelector('.affiche').getBoundingClientRect().bottom; fiche.style.bottom=petit.matches?'':Math.max(0,bas)+26+'px'; const la=c.q>.85&&bas<H*.45; fiche.classList.toggle('vue',!petit.matches&&la); $('prise').style.pointerEvents=petit.matches||la?'auto':'none';
+  const bas=innerHeight-document.querySelector('.affiche').getBoundingClientRect().bottom; fiche.style.bottom=petit.matches?'':Math.max(0,bas)+26+'px'; const la=c.q>.85&&bas<H*.45; fiche.classList.toggle('vue',!petit.matches&&la&&!fp); $('prise').style.pointerEvents=!fp&&(petit.matches||la)?'auto':'none';
   if(visible&&!document.hidden&&(!calme||t<reveil)) demande=requestAnimationFrame(dessiner);
 }
 function bouger(){reveil=performance.now()+400;if(S&&!demande&&visible) demande=requestAnimationFrame(dessiner)}
@@ -74,6 +75,77 @@ pr.addEventListener('pointerup',lacher);pr.addEventListener('pointercancel',()=>
 if(!calme) addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){sx=e.clientX/innerWidth*2-1;sy=e.clientY/innerHeight*2-1}},{passive:true});
 addEventListener('scroll',bouger,{passive:true}); addEventListener('resize',()=>{if(!petit.matches&&racine.classList.contains('ouverte'))racine.classList.remove('ouverte');L=null;taille()});
 document.addEventListener('visibilitychange',bouger);
-new IntersectionObserver(([e])=>{visible=e.isIntersecting||racine.classList.contains('ouverte');if(!visible){fiche.classList.remove('vue');$('prise').style.pointerEvents='none'}bouger()}).observe($('scene'));
+new IntersectionObserver(([e])=>{visible=e.isIntersecting||racine.classList.contains('ouverte')||fp;if(!visible){fiche.classList.remove('vue');$('prise').style.pointerEvents='none'}bouger()}).observe($('scene'));
+
+/* ---------- la fiche d'une pizza : la pizza à gauche, la recette et les allergènes à droite ---------- */
+let fp=false;
+const catDe=i=>{let n=0;for(const[t,l]of MENU){if(i<n+l.length)return t;n+=l.length}return''};
+const ALL=[['Gluten (blé)',/./],['Lait',/mozzarella|crème|parmesan|burrata|chèvre|gorgonzola|chaource|cheddar|reblochon|fromage/i],['Œuf',/œuf/i],['Poisson',/anchois|saumon|thon/i],['Moutarde',/sauce burger/i]];
+const VIANDE=/jambon|viande|merguez|poulet|andouillette|chorizo|lardons|saumon|thon|anchois|parme/i;
+const pf=document.createElement('div');pf.className='pz-fiche';pf.hidden=true;pf.setAttribute('role','dialog');pf.setAttribute('aria-modal','true');pf.setAttribute('aria-labelledby','pzf-titre');
+pf.innerHTML=`<p class="pzf-fond" aria-hidden="true"></p><button class="pzf-fermer" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>Toute la carte</button>
+  <div class="pzf-nav"><button type="button" class="pzf-prec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg><span></span></button><button type="button" class="pzf-couper" aria-pressed="false">Séparer les parts</button><button type="button" class="pzf-suiv"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
+  <article class="pzf-panneau" tabindex="-1"><div class="pzf-contenu"></div></article>`;
+document.body.append(pf);
+const pzp=pf.querySelector('.pzf-panneau'),pzc=pf.querySelector('.pzf-contenu');
+function remplirP(i){
+  const p=plats[i],ing=p[1].split(/,\s*/),creme=/^cr[èe]me/i.test(p[1]),calz=/^calz/.test(p[3]);
+  const all=ALL.filter(([,r])=>r.test(p[1])).map(([n])=>n),vege=!VIANDE.test(p[1]);
+  const rep=[calz?'Chausson fermé':'8 parts',creme?'Base crème':'Base tomate',vege?'Végétarienne':'',p[4]||''].filter(Boolean);
+  pzc.innerHTML=`<p class="pzf-sur">${esc(catDe(i))}</p><h2 class="pzf-nom" id="pzf-titre">${esc(p[0])}</h2><p class="pzf-prix">${prix(p[2])}<small>à emporter</small></p>
+    <ul class="pzf-reperes">${rep.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+    <div class="pzf-bloc"><h3>Ce qu'il y a dessus</h3><ol class="pzf-ing">${ing.map((x,k)=>`<li><span>${String(k+1).padStart(2,'0')}</span>${esc(x.charAt(0).toUpperCase()+x.slice(1))}</li>`).join('')}</ol></div>
+    <div class="pzf-bloc"><h3>Allergènes</h3><ul class="pzf-all">${all.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>
+      <p class="pzf-note">D'après la liste des ingrédients. La pâte contient du blé. Demandez au restaurant pour les traces et les allergies sévères.</p></div>
+    <div class="pzf-agir"><button class="pzf-commande" type="button" data-ajout="pizza:${esc(p[0])}">Je commande</button><span>${prix(p[2])}</span></div>
+    <p class="pzf-source">Photo d'illustration. Recette et allergènes à valider avec le pizzaiolo.</p>`;
+  pf.querySelector('.pzf-fond').textContent=p[0];pf.querySelector('.pzf-fond').style.fontSize=`min(12vw,${(80/Math.max(6,p[0].length)).toFixed(2)}vw)`;
+  const nm=k=>plats[(i+k+plats.length)%plats.length][0];
+  pf.querySelector('.pzf-prec span').textContent=nm(-1);pf.querySelector('.pzf-suiv span').textContent=nm(1);
+  pf.querySelector('.pzf-prec').setAttribute('aria-label','Pizza précédente : '+nm(-1));pf.querySelector('.pzf-suiv').setAttribute('aria-label','Pizza suivante : '+nm(1));
+  pf.querySelector('.pzf-couper').hidden=calz; majCouper();
+  if(window.gsap&&!calme){gsap.fromTo(pzc.children,{y:24,opacity:0},{y:0,opacity:1,duration:.7,ease:'expo.out',stagger:.05,delay:fp?.05:.4,overwrite:true});
+    gsap.fromTo(pzc.querySelectorAll('.pzf-ing li'),{x:18,opacity:0},{x:0,opacity:1,duration:.5,ease:'power3.out',stagger:.04,delay:fp?.25:.7})}
+}
+function majCouper(){const b=pf.querySelector('.pzf-couper');b.setAttribute('aria-pressed',coupe);b.textContent=coupe?'Rassembler les parts':'Séparer les parts'}
+let pzRetour=null,pzPousse=false,etaitOuverte=false;
+function ouvrirP(){
+  if(fp||choix<0||!S) return; fp=true; pzRetour=document.activeElement; etaitOuverte=racine.classList.contains('ouverte');
+  if(etaitOuverte){racine.classList.remove('ouverte')}
+  remplirP(choix); pf.hidden=false; racine.classList.add('pz-ouverte'); L=null; taille(); pzp.scrollTop=0;
+  if(window.gsap&&!calme){gsap.fromTo(pf,{'--voile':0},{'--voile':1,duration:.5,ease:'power2.out'});
+    gsap.fromTo(pzp,{xPercent:petit.matches?0:105,yPercent:petit.matches?105:0},{xPercent:0,yPercent:0,duration:.95,ease:'expo.out',delay:.12});
+    gsap.fromTo(pf.querySelectorAll('.pzf-fermer,.pzf-nav'),{opacity:0,y:12},{opacity:1,y:0,duration:.6,delay:.5,stagger:.08,ease:'power2.out'})}
+  history.pushState({pizza:plats[choix][0]},'','#pizza-'+plats[choix][3]); pzPousse=true;
+  setTimeout(()=>pf.querySelector('.pzf-fermer').focus({preventScroll:true}),50); bouger();
+}
+function fermerP(parHist){
+  if(!fp) return; fp=false;
+  const fin=()=>{if(fp)return;pf.hidden=true;racine.classList.remove('pz-ouverte');L=null;taille();if(etaitOuverte&&petit.matches)racine.classList.add('ouverte')};
+  if(window.gsap&&!calme){gsap.to(pzp,{xPercent:petit.matches?0:105,yPercent:petit.matches?105:0,duration:.55,ease:'power3.in'});gsap.to(pf,{'--voile':0,duration:.5,delay:.2,ease:'power2.in',onComplete:fin});gsap.to(pf.querySelectorAll('.pzf-fermer,.pzf-nav'),{opacity:0,duration:.3})} else fin();
+  if(pzPousse&&!parHist){pzPousse=false;history.back()} else pzPousse=false;
+  if(pzRetour&&pzRetour.focus) pzRetour.focus({preventScroll:true}); bouger();
+}
+function voisinP(d){const i=(choix+d+plats.length)%plats.length;choisir(i);remplirP(i);pzp.scrollTop=0;history.replaceState({pizza:plats[i][0]},'','#pizza-'+plats[i][3])}
+addEventListener('popstate',()=>{if(fp)fermerP(true)});
+pf.querySelector('.pzf-fermer').addEventListener('click',()=>fermerP());
+pf.querySelector('.pzf-prec').addEventListener('click',()=>voisinP(-1));
+pf.querySelector('.pzf-suiv').addEventListener('click',()=>voisinP(1));
+pf.querySelector('.pzf-couper').addEventListener('click',()=>{separer(!coupe);majCouper()});
+pf.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fermerP()}
+  else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.target.closest('.pzf-panneau')){e.preventDefault();voisinP(e.key==='ArrowLeft'?-1:1)}
+  else if(e.key==='Tab'){const f=[...pf.querySelectorAll('button')].filter(x=>x.offsetParent!==null),a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
+});
+pf.addEventListener('wheel',e=>{e.preventDefault();pzp.scrollTop+=e.deltaY},{passive:false});
+pf.addEventListener('touchmove',e=>{if(!e.target.closest('.pzf-panneau'))e.preventDefault()},{passive:false});
+{let g=null;
+ pf.addEventListener('pointerdown',e=>{if(e.target.closest('button,.pzf-panneau'))return;g={x:e.clientX,y:e.clientY,d:0};drag=g;pf.setPointerCapture(e.pointerId)});
+ pf.addEventListener('pointermove',e=>{if(!g)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;tour+=dx*.008;vtour=dx*.35;incl=Math.max(-.6,Math.min(.5,incl+dy*.005));g.d+=Math.abs(dx)+Math.abs(dy);g.x=e.clientX;g.y=e.clientY;bouger()});
+ const fin=()=>{if(g&&g.d<5&&!/^calz/.test(plats[choix][3])){separer(!coupe);majCouper()}g=null;drag=null};pf.addEventListener('pointerup',fin);pf.addEventListener('pointercancel',()=>{g=null;drag=null});}
+const voirP=document.createElement('button');voirP.type='button';voirP.className='voir';voirP.textContent='La fiche';$('couper').after(voirP);
+voirP.addEventListener('click',ouvrirP);
+$('nom').addEventListener('click',ouvrirP);
 taille(); choisir(plats.findIndex(p=>p[0]==='Italienne'));
 })();

@@ -23,6 +23,33 @@ const BOISSONS=[
   {id:'oasis',nom:'Oasis',type:'Tropical',lueur:'#ff9a00',cl:'33 cl'},
   {id:'redbull',nom:'Red Bull',type:'Energy drink',lueur:'#3a63d8',cl:'25 cl',forme:[.9,.9]}
 ];
+/* Fiche de chaque boisson : valeurs pour 100 ml relevées sur les fiches techniques des marques
+   (versions vendues en France, canette), à vérifier sur les canettes livrées au restaurant. */
+const INFOS={
+  coca:{kj:180,kcal:42,glu:10.6,suc:10.6,sel:0,gaz:1,caf:'environ 10 mg pour 100 ml',
+    ingr:"Eau gazéifiée, sucre, colorant : caramel E150d, acidifiant : acide phosphorique, arômes naturels (dont caféine)."},
+  fanta:{kj:109,kcal:27,glu:6.5,suc:6.5,sel:0,gaz:1,jus:'10 % de jus d’orange',
+    ingr:"Eau gazéifiée, jus d’orange à base de concentré 10 %, sucre, jus de citron à base de concentré 2 %, conservateur : sorbate de potassium, arômes naturels d’orange et autres arômes naturels, édulcorants : acésulfame K et sucralose, stabilisant : gomme guar, colorant : caroténoïdes."},
+  orangina:{kj:161,kcal:38,mg:.1,glu:9,suc:8.9,pro:.1,sel:.01,gaz:1,jus:'10 % de jus d’agrumes',
+    ingr:"Eau gazéifiée, jus d’orange et autres agrumes à base de concentrés 10 % (orange 9 % dont pulpe 1 %, pamplemousse, mandarine), sucre, concentré d’écorces d’orange et de mandarine, acidifiant : acide citrique, arômes naturels d’orange."},
+  schweppes:{kj:81,kcal:19,glu:4.5,suc:4.4,sel:.01,gaz:1,
+    ingr:"Eau gazéifiée, sucre, extrait d’orange, acidifiant : acide citrique, conservateur : sorbate de potassium, édulcorants : acésulfame K et sucralose, arôme naturel d’agrumes et autres arômes naturels, amidon modifié, antioxydant : acide ascorbique, stabilisant : E445."},
+  sprite:{kj:139,kcal:33,glu:7.9,suc:7.9,sel:.03,gaz:1,
+    ingr:"Eau gazéifiée, sucre, acidifiants : acide citrique et acide tartrique, arômes naturels de citron et de citron vert, correcteur d’acidité : citrates de sodium."},
+  sevenup:{kj:82,kcal:19,glu:4.6,suc:4.6,sel:.03,gaz:1,
+    ingr:"Eau gazéifiée, sucre, acidifiants : acide citrique et acide malique, arômes naturels de citron et de citron vert et autres arômes naturels, correcteur d’acidité : citrate de sodium, édulcorant : glycosides de stéviol."},
+  lipton:{kj:75,kcal:19,glu:4.4,suc:4.3,sel:.03,the:1,
+    ingr:"Eau, sucre, fructose, acidifiants : acide citrique et acide malique, extrait de thé noir, pêche 0,1 %, correcteur d’acidité : citrate trisodique, arômes, antioxydant : acide ascorbique, édulcorant : glycosides de stéviol."},
+  fuze:{kj:80,kcal:19,glu:4.3,suc:4.3,sel:.03,the:1,
+    ingr:"Infusion de thé noir (eau, infusion concentrée de thé noir), jus de pêche à base de concentré, sucre, acidifiants : acide citrique, citrates de sodium et acide malique, arôme naturel de pêche et arômes naturels, antioxydant : acide ascorbique, extrait d’hibiscus, édulcorant : glycosides de stéviol."},
+  arizona:{kj:78,kcal:19,glu:5,suc:4.7,sel:0,the:1,
+    ingr:"Eau, sucre, jus de poire à base de concentré 2 %, fructose, miel 0,43 %, extrait de thé vert 0,12 %, antioxydant : acide ascorbique, acidifiant : acide citrique, arôme naturel, édulcorant : glycosides de stéviol."},
+  oasis:{kj:111,kcal:26,glu:6.1,suc:6,pro:.1,sel:.03,jus:'12 % de jus de fruits',
+    ingr:"Eau, jus de fruits à base de concentrés 12 % (orange 6 %, pomme, mangue 0,08 %, fruit de la passion 0,06 %), sucre, sirop de fructose, acidifiants : acide citrique et acide malique, arômes naturels, correcteur d’acidité : citrate de sodium, antioxydant : acide ascorbique, colorant : extrait de paprika, arôme naturel d’orange."},
+  redbull:{kj:195,kcal:46,glu:11,suc:11,sel:.1,gaz:1,caf:'32 mg pour 100 ml, 80 mg dans la canette',
+    alerte:"Teneur élevée en caféine. Déconseillé aux enfants et aux femmes enceintes ou allaitantes (32 mg / 100 ml).",
+    ingr:"Eau, saccharose, glucose, acidifiant : acide citrique, dioxyde de carbone, taurine (0,4 %), correcteurs d’acidité : carbonates de sodium et de magnésium, caféine (0,03 %), vitamines (niacine, acide pantothénique, B6, B12), arômes, colorants : caramel ordinaire et riboflavine."}
+};
 const COCA_D='M16.813 8.814s-.45.18-.973.756c-.524.577-.828 1.225-.603 1.397.087.066.287.079.65-.25a2.864 2.864 0 00.766-1.063c.234-.57.16-.833.16-.84m2.863 1.038c-.581-.299-1.006-.664-1.448-.89-.422-.216-.695-.307-1.036-.261a1.057 1.057 0 00-.14.035s.176.6-.523 1.607c-.708 1.022-1.35 1.015-1.533.734-.191-.296.056-.9.468-1.437.432-.562 1.19-1.028 1.19-1.028s-.241-.148-.835.19c-.58.326-1.577 1.107-2.502 2.423-.926 1.316-1.11 2.04-1.242 2.61-.132.57-.012 1.18.62 1.18s1.368-.964 1.576-1.299c.386-.624.637-1.581.112-1.45-.259.065-.468.351-.6.627a2.683 2.683 0 00-.19.554 2.185 2.185 0 00-.513.298 3.788 3.788 0 00-.486.43s.002-.456.365-1.194c.364-.737 1.03-1.074 1.408-1.106.34-.027.783.262.408 1.327-.375 1.065-1.483 2.36-2.646 2.376-1.073.015-1.776-1.355-.282-3.745C13.501 9.19 15.441 8.38 16.07 8.29c.63-.09.835.187.835.187a2.709 2.709 0 011.197-.197c.77.052 1.364.596 2.15.979-.205.195-.4.4-.575.592m3.454-.89c-.533.342-1.27.652-1.979.586-.179.185-.371.4-.563.634 1.228.243 2.305-.519 2.877-1.167A3.82 3.82 0 0024 8.248a4.792 4.792 0 01-.869.714m-1.636 3.462a.268.268 0 00.023-.051.124.124 0 00-.113-.108c-.117-.005-.277.017-.695.48a6.303 6.303 0 00-.89 1.263c-.24.438-.337.764-.2.848a.199.199 0 00.146.015c.093-.022.199-.11.36-.295.075-.088.158-.212.258-.349.277-.376.973-1.563 1.111-1.803m-4.349.504c.07-.182.159-.541-.026-.682-.199-.15-.705.201-.708.561-.003.369.357.535.443.559.05.013.066.01.09-.029a3.284 3.284 0 00.201-.409m-.383.67a1.531 1.531 0 01-.348-.222 1.116 1.116 0 01-.26-.317c-.008-.012-.015-.003-.023.008-.007.01-.039.039-.309.434-.27.396-.684 1.216-.31 1.355.241.09.641-.331.86-.61a5.21 5.21 0 00.402-.614c.012-.023 0-.029-.012-.034m4.258.947c-.102.163-.218.476.117.281.41-.236.994-1.123.994-1.123h.265a8.88 8.88 0 01-.803 1.054c-.415.46-.922.879-1.28.837-.416-.048-.286-.596-.286-.596s-.596.635-1.01.59c-.557-.062-.387-.751-.387-.751s-.63.774-1.06.75c-.673-.04-.504-.859-.316-1.436.1-.308.193-.55.193-.55s-.067.017-.21.038c-.076.011-.212.019-.212.019s-.28.495-.505.792c-.224.297-1.178 1.322-1.74 1.117-.518-.19-.346-.984-.044-1.615.44-.92 1.68-2.243 2.396-2.068.741.18.017 1.532.017 1.532s0 .005.007.009c.015.005.054.01.143-.008a1.605 1.605 0 00.271-.08s.746-1.561 1.569-2.583c.823-1.02 2.465-2.78 3.11-2.354.156.105.086.465-.126.902a2.891 2.891 0 01-.291.078c.142-.258.236-.475.264-.627.097-.528-1.135.585-2.015 1.78a16.594 16.594 0 00-1.409 2.28 3.86 3.86 0 00.454-.324 13.002 13.002 0 001.118-1.043 12.169 12.169 0 00.951-1.098 2.58 2.58 0 00.28-.029 12.054 12.054 0 01-1.05 1.24c-.35.355-.73.737-1.061 1.015a8.84 8.84 0 01-.931.691s-.77 1.553-.351 1.652c.246.06.732-.69.732-.69s.635-.967 1.017-1.404c.522-.593.97-.936 1.42-.942.261-.005.415.273.415.273l.123-.19h.757s-1.414 2.398-1.527 2.579m2.111-5.58c-.533.341-1.27.651-1.979.585-.18.185-.371.4-.564.634 1.229.243 2.305-.518 2.878-1.167A3.82 3.82 0 0024 8.248a4.792 4.792 0 01-.869.714m-10.63 1.177h-.72l-.407.658h.72zm-3.41 2.277c.307-.42 1.152-1.891 1.152-1.891a.124.124 0 00-.112-.108c-.117-.006-.312.034-.7.519-.387.485-.688.87-.907 1.272-.24.438-.346.747-.207.831a.205.205 0 00.144.015c.09-.022.208-.113.369-.298a5.57 5.57 0 00.262-.34m-3.863-1.99c-.199-.15-.705.201-.708.56-.003.369.456.482.515.484a.09.09 0 00.05-.01.06.06 0 00.024-.027 3.483 3.483 0 00.146-.325c.07-.183.158-.541-.027-.682m-.3 1.27a1.678 1.678 0 01-.39-.18.812.812 0 01-.279-.309c-.007-.012-.015-.003-.022.008-.007.01-.047.061-.318.458-.27.398-.672 1.21-.296 1.35.24.09.644-.334.864-.612a7.24 7.24 0 00.455-.681c.009-.024 0-.03-.014-.034m5.88.244h.263s-1.321 1.912-2.068 1.823c-.416-.049-.293-.563-.293-.563s-.585.685-1.123.546c-.487-.125-.172-.936-.172-.936-.056.022-1.111 1.211-1.853.926-.776-.3-.373-1.296-.225-1.595.125-.253.263-.499.263-.499s-.119.034-.195.051l-.186.04s-.367.596-.591.894c-.225.297-1.178 1.32-1.74 1.117-.562-.204-.423-.99-.107-1.615.512-1.012 1.726-2.256 2.458-2.068.739.189.127 1.388.127 1.388s.147.019.5-.222c.507-.346 1.176-1.277 1.901-1.167.342.051.66.4.225 1.064-.139.213-.372.403-.55.215-.111-.118-.014-.33.103-.477a.457.457 0 01.39-.179s.12-.273-.185-.269c-.247.005-.871.58-1.223 1.16-.323.533-.813 1.441-.322 1.639.451.182 1.309-.836 1.706-1.37.397-.533 1.302-1.742 2.062-1.79.261-.017.417.221.417.221l.088-.139h.759s-1.43 2.387-1.542 2.567c-.088.141-.204.46.117.281.322-.178.996-1.043.996-1.043m-.414 3.824a3.144 3.144 0 00-1.908-.557 1.17 1.17 0 00-.93.504c-.29-.505-.862-.815-1.747-.808-1.43.016-2.849.676-3.972.675-1.077 0-1.863-.677-1.837-1.88.047-2.109 1.83-4.009 3.16-4.864.767-.49 1.409-.637 1.828-.59.306.034.674.388.442.909-.341.761-.812.699-.795.335.01-.237.168-.386.286-.469a.582.582 0 01.278-.068c.068-.057.117-.474-.429-.337-.546.137-1.21.676-1.84 1.371-.63.696-1.61 2.011-1.852 3.392-.113.64-.039 1.808 1.48 1.795 1.287-.01 3.185-.859 4.929-.841a3.34 3.34 0 011.725.472c.451.278.992.684 1.184.961';
 const TAUREAU_D='M22.381 11.374c-.389 1.244-1.019 2.33-2.142 3.082l-.33.251-.264.236-.091.107-.025.041-.011.028-.004.016v.013l.001.009.002.007.002.006.005.007.002.002.01.008.012.007.011.004a.16.16 0 0 0 .046.006h.024c.178-.007.512-.141.629-.245l-.139.137-.164.149-.173.146-.18.141-.185.136-.197.134-.204.13-.206.123-.213.118-.223.115-.226.108-.225.1-.236.097-.045.018c-1.97.763-4.327.854-5.914-.44.353.344.787.728 1.199.98-.251-.043-.429-.237-.666-.311.004.008.575.751 2.282.946l.316.032.48.031.464.014.448-.009.44-.039.464-.084.401-.107.599-.181.294-.081.128-.033c.104-.026.214-.052.333-.077l.041-.009c.073.031-.524.339-1.344.57-.361.132-.739.2-1.119.227l-.269.012-.216.001-.218-.005-.264-.015-.315-.027-.31-.034-.056-.007c-.401-.049-.781-.107-1.122-.143h-.006.006c.03.015.209.096 1.067.402-.061.022-.346.061-1.536-.448 2.417 1.392 4.988.759 7.266-.585l.352-.215.053-.034.294-.191.151-.103c.178-.121.353-.246.526-.374 0 .009-.004.021-.004.031a.963.963 0 0 0 .075.01c-.014.041-.014.041-.214.279.435-.351.659-.896 1.12-1.225-.236.473-.538.813-1.1 1.361.033-.024.064-.051.095-.078l.028-.026-.028.026a7.88 7.88 0 0 1-3.682 1.965c.126-.014.251-.039.373-.073-.22.061-.227.068-.32.099.058-.007.058-.007.358-.068-.175.086-.377.127-.865.226 2.806-.444 5.721-2.571 5.956-5.449a.142.142 0 0 1-.152-.143c.009-.562-.147-.982-.42-1.302-.163.58-.413 1.136-1.027 2.072-.26.393-.72.41-1.005.771l-.021-.013-.032-.028-.005-.003-.004-.002-.001-.001h-.003l-.007.001h-.003l-.001.001a.193.193 0 0 0-.058.051l.062-.07.067-.092.016-.031.005-.014.002-.01v-.01l-.001-.009-.001-.003-.002-.004-.001-.003-.003-.003a.027.027 0 0 0-.005-.006l-.009-.006-.04-.019-.006-.004-.004-.004-.002-.003-.002-.002-.002-.006v-.006l.001-.007.004-.011.023-.034.014-.016c.622-.687 1.192-1.306 1.438-2.228l.006-.021-.027.032c-.087.103-.147.147-.24.265l.11-.39.035-.127.065-.26.052-.225a.859.859 0 0 0-.118-.055Zm-2.257 6.199a9.006 9.006 0 0 1-1.105.547c-.38.155-.768.279-1.152.354a10.026 10.026 0 0 0 2.257-.901Zm-6.505.203.051.02-.001-.012-.05-.008Zm3.644-2.807c-.372-.201-.515-.63-.744-.945-.6-.62-.701-1.681-.858-2.549-.158-.843-.878-1.467-1.378-2.119-.443-.361-1.599-1.457-2.145-1.632-.72-.299-1.348.267-1.947.544-.487.201-1.002.258-1.432.63-.674.865-1.079.173-1.861.858-1.165 1.22-1.606.146-3.207 1.575-.429.257-.831.515-1.348.487-.823-.039-1.103-1.145-.459-1.633.449-.502 1.552-1.019 1.004-1.831-.57-.508-1.24-.292-1.918-.858-.313.49.087 1.155.601 1.318.211.131.701-.078.802.227-.217.434-.81.669-1.088 1.089-.693.8-.009 2.112.973 2.173.363.117.825-.179 1.06-.057.028.286 0 .544.057.802.027.282.348.584.172.858-.285.245-.654.37-1.03.347-.195.225-.228.48-.344.744-.142.258-.428.372-.629.487-.133.201-.265.424-.545.458-.171.201-.2.458-.257.716.716.19.87.094 1.26-.515.143-.143.344-.029.486 0 .407-.049.711-.321 1.003-.573 1.042-.272 1.032.41 2.233-.372.201-.086.287-.315.373-.487.1-.192.378-.562.028-.658-.899 1.819-2.464.338-3.665 1.715-.184.051-.041-.235 0-.287.862-1.256 2.823-.15 3.493-1.776.117-.25.051-1.247.343-1.232.029 0 .115.029.115.086-.278 1.214-.094 1.591 1.202 1.378.444-.128 1.716.325 1.69-.286 0-.114-.115-.171 0-.257.028-.029.114 0 .143.028.081.49.511.85.919 1.06.823.56.49 1.291-.459 1.26-.315-.172-.4-.487-.63-.745-.267-.234-.633-.122-.944-.057-.155.233.212.511.286.745.143.086.344-.058.458.114.115.171.172.344.344.458.496.476 1.532-.36 2.061-.401.463.051.674-.371.831-.716.261-.477-.434-.948-.487-1.374-.158-.044-.368-.167-.487 0 .088.213.579.993.544 1.231-.064.173-.21.572-.429.544.058-.2.144-.428.144-.658-.105-.245-.565-.953-.602-1.203.092-.242.562-.102.744-.344.201-.315.258-.629.316-1.03a.127.127 0 0 1 .086-.087c.279.18-.005 1.042-.172 1.232-.016.297.568.098.687 0 .221.046.67-.175.773-.029a1.545 1.545 0 0 0-.286.573c-.172.2-.458.344-.458.63.031.18.273-.11.286.114-.249.317-.218.394-.143.745.261.368.761.065 1.088-.028.552-.217 1.172.126 1.604-.459.116.01.222.074.286.172.319.335.769.513 1.231.487.188-.13-.222-.233-.286-.287-.201-.114-.459-.286-.516-.515-.075-.32-.306-.613-.458-.916.669.01.739 1.406 1.716 1.203.048-.033.043-.069.029-.115l-.259-.057Zm-16.866.687c-.339.139-.159.558-.371.773 0 .028-.058.086 0 .115.142.028.257.086.429.114.076-.256.15-.541.2-.773-.058-.086-.143-.2-.258-.229Zm17.317-.39c-.085.109-.274.115-.356.19a.115.115 0 0 0-.023.082.24.24 0 0 1-.073.242c-.087.094-.25.136-.397.126-.734.008-1.092-.351-1.392-.523-.41.265-.665.37-1.201.287-.315-.025-.596.134-.902.212.434.372 2.193.844 1.545.524-1.072-.607-.295-.203.645.019a6.905 6.905 0 0 0 1.625.2 8.043 8.043 0 0 0 2.427-1.279.342.342 0 0 1-.118-.021.192.192 0 0 1-.095-.081c-.031-.052-.048-.136.023-.251.074-.119.286-.327.734-.651a.014.014 0 0 1 .004-.003c1.097-.736 1.71-1.8 2.088-3.015a4.09 4.09 0 0 0-.798-.2c-.405 1.006-.503 1.716-1.458 2.285-1.108.725-.414.539-.403.534.086-.035.168-.079.245-.132-.429.689-1.174 1.129-2.063 1.327a.206.206 0 0 1-.057.128Zm-16.687.39c.2-.115.315-.315.401-.487-.062-.096-.136-.223-.286-.172-.137.106-.28.201-.429.287-.072.194.107.439.315.372h-.001Zm8.648-.63c.114.143.114.343.258.458a.617.617 0 0 0 .486-.143c.086-.057-.028-.143-.057-.229-.086-.115-.028-.344-.229-.344-.217.051-.455-.012-.659.057 0 .087.172.087.201.201Zm5.125-.344a1.694 1.694 0 0 1-.4.057h-.029c-.169-.156.184-.468.372-.458h.086c.105.044.078.32-.029.401Zm7.828-3.179c-.038.169-.078.328-.12.489a.142.142 0 0 1 .133.177c-.243.936-.807 1.571-1.433 2.262l.003.005c.1-.07.207-.127.313-.184.163-.088.326-.176.442-.351.632-.962.872-1.515 1.032-2.115-.11-.106-.233-.2-.37-.283Zm-.948-2.516.117.073c1.725 1.116 2.457 3.197 1.833 4.905l.006-.005c.29-.834.408-1.718.349-2.599-.306-2.281-1.087-4.283-3.87-5.019 1.721.416 1.85.631 2.075.779-1.337-1.235-3.49-1.664-5.667-1.295 1.253-.404 3.303-.361 4.61.417l.031.019c-3.108-1.906-6.839-1.075-9.134 1.114.429.083.806.366 1.157.637l.109-.059.127-.064.131-.062.27-.119.281-.11.295-.105.306-.096.285-.079.323-.079.299-.064.273-.05.17-.027.17-.025.138-.018.172-.019c1.705-.182 3.539.045 4.907.946l.013.008a4.445 4.445 0 0 1 1.518 1.685c-.033.021-.065.016-.094-.001l-.038-.029-.108-.115-.02-.015c-.014-.005-.046-.036-.061-.043l-.209-.189-.248-.186-.266-.162-.044-.024c-.773-.418-1.714-.603-2.55-.779l-.051-.01.415.146.459.135.494.143.299.099.242.094.16.071.143.072.085.046.098.058Zm-1.112 4.436c.186-.409.62-.629.762-1.123-.021.073.134.103.195.103.245-.042.251-.379.33-.449-.061.766-.578 1.393-1.144 1.912a.255.255 0 0 0-.244-.011c-.024-.144.286-.344.101-.432Zm-5.023-.402c-.032.056-.081.202-.143.201-.062-.001-.089.009-.086-.057-.005-.193-.036-.429-.201-.544-.374-.582-.468.147-.601.057-.08-.162.046-.345.115-.487.032-.038.044-.083.086-.114.061-.353.383-.152.458.057.197.245.429.521.401.802-.029-.029-.029.028-.029.085Zm-.549-3.278c-.217-.28-.442-.582-.683-.803 1.207-.431 3.157-.54 4.121-.577.228-.007.352-.022.403-.037a.18.18 0 0 0 .087-.052.143.143 0 0 0 .037-.115.15.15 0 0 0-.066-.11.573.573 0 0 0-.18-.059 8.12 8.12 0 0 0-1.056-.106h-.002c-.657 0-1.409.067-2.124.192.255-.086.515-.156.779-.209a.142.142 0 0 0 .114-.146.143.143 0 0 0-.128-.134c-.122-.013-.895.075-1.605.241-.485.113-.938.266-1.149.438a.08.08 0 0 0-.013.013c-.071-.06-.143-.119-.213-.176 1.546-.816 4.032-1.269 6.157-.782 1.178.269 2.246.83 2.973 1.785-.868-.665-2.087-.901-3.134-1.122a.142.142 0 0 0-.082.27c.762.303 1.566.393 2.28.798 1.572.902 2.381 2.603 2.161 4.159.016-.994-.449-1.573-1.164-1.938-2.191-.92-4.263.309-6 .558v-.014l-.003-.005c-.1-.215.937-.435 1.075-.518.082-.085.222-.056.315-.132.092-.091.23-.111.353-.135.323-.165.679-.219 1.039-.226.127.019.245-.052.372-.043a.347.347 0 0 1 .188-.03c.385-.029.779-.065 1.111-.299.035-.021.153-.086.053-.099-.629-.17-.932.26-1.506-.256.009-.022-.181-.103-.208-.103-.304.061-.589.197-.905.202-.144.032-.201-.04-.345-.04-.193.045-.46.169-.657.184-.092-.017-.542.218-.551.056a.017.017 0 0 1-.01 0c-.048-.182 2.822-1.254 1.641-.532.065.056.447-.105.807-.132.404-.086.941.211 1.118-.185-.007-.065-.162-.046-.2-.019-.077.042-.16.014-.241.032-.135.016-.66-.079-.779-.071-.095-.081.528-.064.583-.073.205-.031.452-.077.657-.115.091-.011.183-.013.274-.006.186.044.684-.024.153-.153-.14-.027-.581-.041-.652-.019-.108.014-.576.153-.825.095-.225-.068.7-.106.59-.168-1.148-.145-2.457-.109-4.724 1-.072-.089-.15-.183-.236-.284Zm-2.543.902c-.029.029-.058.029-.115.029-.077-.29-.104-.592-.258-.831-.08-.079-.184-.181-.115-.315a.138.138 0 0 1 .173-.029c.262.196.306.469.315.802.057.057.028.229 0 .344Zm9.227-1.658Zm-7.497-.15.213-.075.252-.076.266-.068.313-.068.36-.067.313-.049.37-.049.442-.05.467-.042.53-.036.414-.023.446-.018.194-.018.035-.008.013-.005.005-.003v-.001l.003-.002v-.001l.001-.004c0-.002-.001-.004-.004-.007l-.004-.003-.006-.003c-.113-.058-.879-.133-1.149-.136-1.19 0-2.697.224-3.712.611l.238.201Zm2.074-1.11.027.001a6.503 6.503 0 0 0-.867.238l-.496.169-.452.166-.341.132-.285.117-.209-.174c.434-.355 1.968-.598 2.491-.642l.132-.007Zm3.546.188c.08.059.363.23.812.232a.143.143 0 0 0 .131-.086.143.143 0 0 0-.028-.154c-.09-.093-.249-.173-.434-.235-.245-.082-.537-.139-.734-.184a.14.14 0 0 0-.102.016.143.143 0 0 0-.068.083.14.14 0 0 0 .008.111c.01.021.039.059.094.09.075.041.234.099.321.127Zm-.287-.278c-.003-.004-.002-.008.003-.011.302.069.834.165 1.057.344l.04.035a1.47 1.47 0 0 1-.438-.066l-.099-.035-.092-.042-.065-.037a.216.216 0 0 1-.05-.036h.001l-.277-.103-.043-.021a.106.106 0 0 1-.037-.028Zm.305.284.002.001a.203.203 0 0 0-.002-.001Z';
 const N=BOISSONS.length, PLACES=N<9?N*2:N;           // assez de canettes pour remplir l'arc
@@ -294,6 +321,8 @@ function canette(p,etq){
 
 /* ---------- placement en arc ---------- */
 let cur=0, vise=0, entree=calme?1:0;
+const fx={ouvert:false,j:-1,aw:0}, F={x:0,y:0,z:1.3,s:1};
+const mel=(a,b,t)=>a+(b-a)*t, doux3=v=>v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2;
 const lisse=v=>{v=Math.max(0,Math.min(1,v));return 1-Math.pow(1-v,3)};
 const pos={pas:1.5,rec:.6,leve:.06,taille:.78,haut:0};
 function place(t,dt=0){
@@ -315,7 +344,17 @@ function place(t,dt=0){
     b.scale.setScalar(pos.taille*(.92+.2*avant));
     const vue=Math.max(0,1-Math.max(0,a-5)/.8);
     b.visible=vue>0;
-    const sombre=Math.min(1,a/1.1); u.mat.envMapIntensity=1.25-.95*sombre; u.mat.color.setScalar(1-.78*sombre);
+    let sombre=Math.min(1,a/1.1);
+    // fiche ouverte : la canette choisie glisse à gauche et grandit, les autres tombent dans le noir
+    const k=doux3(u.fl||0), loin=doux3(fx.aw)*(1-k);
+    if(k>0){
+      b.position.set(mel(b.position.x,F.x,k),mel(b.position.y,F.y,k),mel(b.position.z,F.z,k));
+      b.rotation.z=mel(b.rotation.z,.07,k); b.rotation.x=mel(b.rotation.x,.08,k);
+      u.g.rotation.y=mel(u.g.rotation.y,u.spin,k); b.scale.setScalar(mel(b.scale.x,F.s,k));
+      sombre*=1-k; b.visible=true;
+    }
+    if(loin>0){b.position.y-=loin*3.6;b.position.z-=loin*1.2;b.rotation.z+=loin*.6*(s||1);sombre=Math.max(sombre,loin);if(loin>.98)b.visible=false}
+    u.mat.envMapIntensity=1.25-.95*sombre; u.mat.color.setScalar(1-.78*sombre);
   });
 }
 
@@ -351,6 +390,112 @@ if(!calme&&window.gsap){
   if(window.ScrollTrigger) ScrollTrigger.create({trigger:zone,start:'top 65%',once:true,onEnter:go}); else go();
 } else entree=1;
 
+/* ---------- la fiche d'une boisson ----------
+   Un clic sur la canette du milieu (ou sur « La fiche ») l'amène à gauche en grand ; à droite
+   s'ouvrent les sucres, les valeurs nutritionnelles, les ingrédients et les allergènes. */
+const fr=(n,d=1)=>Number(n||0).toLocaleString('fr-FR',{maximumFractionDigits:d});
+const ccl=p=>parseFloat(p.cl);
+const fond=document.createElement('p');fond.className='b3-fond-nom';fond.setAttribute('aria-hidden','true');$('.b3-scene').prepend(fond);
+const voirBtn=document.createElement('button');voirBtn.type='button';voirBtn.className='b3-voir';voirBtn.textContent='La fiche';btn.after(voirBtn);
+const fiche=document.createElement('div');fiche.className='b3-fiche';fiche.hidden=true;fiche.setAttribute('role','dialog');fiche.setAttribute('aria-modal','true');fiche.setAttribute('aria-labelledby','b3f-titre');
+fiche.innerHTML=`<button class="b3f-fermer" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>Toutes les boissons</button>
+  <div class="b3f-nav"><button type="button" class="b3f-prec" aria-label="Boisson précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg><span></span></button><button type="button" class="b3f-suiv" aria-label="Boisson suivante"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
+  <p class="b3f-tourner" aria-hidden="true">Faites glisser pour tourner la canette</p>
+  <article class="b3f-panneau" tabindex="-1"><div class="b3f-contenu"></div></article>`;
+document.body.append(fiche);
+const panneau=fiche.querySelector('.b3f-panneau'),contenu=fiche.querySelector('.b3f-contenu');
+function remplir(i){
+  const p=BOISSONS[i],f=INFOS[p.id]||{},cl=ccl(p),parCan=f.suc*cl/10,cubes=Math.round(parCan/5);
+  const edul=/édulcorant/.test(f.ingr||''),reperes=[f.gaz?'Gazeuse':'Plate',f.the?'Au thé':'',f.jus||'',f.caf?'Avec caféine':'',edul?'Avec édulcorants':'Sans édulcorant'].filter(Boolean);
+  const ligne=(n,v,u='g',sous)=>`<tr${sous?' class="sous"':''}><th scope="row">${n}</th><td>${v==null?'0':fr(v,2)} ${u}</td></tr>`;
+  contenu.style.setProperty('--c',p.lueur);fiche.style.setProperty('--c',p.lueur);
+  contenu.innerHTML=`<p class="b3f-sur">Boisson fraîche · canette ${p.cl}</p>
+    <h2 class="b3f-nom" id="b3f-titre">${p.nom}</h2><p class="b3f-type">${p.type}</p>
+    <ul class="b3f-reperes">${reperes.map(r=>`<li>${r}</li>`).join('')}</ul>
+    <section class="b3f-sucre" aria-label="Sucres"><p class="b3f-gros"><b>${fr(f.suc)}</b><span>g de sucres<br>pour 100 ml</span></p>
+      <p class="b3f-can">La canette de ${p.cl} en contient <b>${fr(parCan,0)} g</b>, soit environ <b>${cubes} morceau${cubes>1?'x':''} de sucre</b>.</p>
+      <div class="b3f-cubes" aria-hidden="true">${'<i></i>'.repeat(cubes)}</div></section>
+    <section class="b3f-bloc"><h3>Valeurs nutritionnelles <small>pour 100 ml</small></h3>
+      <table><tbody>${ligne('Énergie',null).replace('0 g',`${f.kj} kJ · ${f.kcal} kcal`)}${ligne('Matières grasses',f.mg)}${ligne('dont acides gras saturés',0,'g',1)}${ligne('Glucides',f.glu)}${ligne('dont sucres',f.suc,'g',1)}${ligne('Protéines',f.pro)}${ligne('Sel',f.sel)}</tbody></table>
+      ${f.caf?`<p class="b3f-caf">Caféine : ${f.caf}</p>`:''}</section>
+    <section class="b3f-bloc"><h3>Ingrédients</h3><p>${f.ingr||'À compléter.'}</p></section>
+    <section class="b3f-bloc"><h3>Allergènes</h3><p class="b3f-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Aucun des 14 allergènes majeurs</p></section>
+    ${f.alerte?`<p class="b3f-alerte">${f.alerte}</p>`:''}
+    <div class="b3f-agir"><button class="b3f-commande" type="button" data-ajout="boissons:${p.nom}">Je commande</button><span>Prix à confirmer</span></div>
+    <p class="b3f-source">Valeurs relevées sur les fiches techniques des marques, version vendue en France. À vérifier sur les canettes livrées au restaurant.</p>`;
+  fond.textContent=p.nom; fond.style.fontSize=`min(13vw,${(84/p.nom.length).toFixed(2)}vw)`;
+  const nm=k=>BOISSONS[mod(i+k,N)].nom;
+  fiche.querySelector('.b3f-prec span').textContent=nm(-1);fiche.querySelector('.b3f-suiv span').textContent=nm(1);
+  fiche.querySelector('.b3f-prec').setAttribute('aria-label','Boisson précédente : '+nm(-1));fiche.querySelector('.b3f-suiv').setAttribute('aria-label','Boisson suivante : '+nm(1));
+}
+function apparaitre(direct){
+  if(!window.gsap||calme) return;
+  const els=contenu.children;
+  gsap.fromTo(els,{y:26,opacity:0},{y:0,opacity:1,duration:.7,ease:'expo.out',stagger:.05,delay:direct?0:.45,overwrite:true});
+  gsap.fromTo(contenu.querySelectorAll('.b3f-cubes i'),{scale:0,rotate:-30},{scale:1,rotate:0,duration:.5,ease:'back.out(2.4)',stagger:.06,delay:direct?.25:.9});
+}
+// la canette de la fiche se place en coordonnées d'écran : à gauche sur ordinateur, en haut sur téléphone
+const ray=new T.Raycaster(),v3=new T.Vector3();
+function cible(){
+  const r=toile.getBoundingClientRect(),tel=innerWidth<700;
+  const c=v3.set(0,pos.haut,1.3).project(C);
+  let nx=((tel?innerWidth*.5:innerWidth*.27)-r.left)/r.width*2-1, ny=tel?-(((innerHeight*.245)-r.top)/r.height*2-1):c.y;
+  v3.set(nx,ny,.5).unproject(C).sub(C.position).normalize();
+  const t=(1.3-C.position.z)/v3.z; F.x=C.position.x+v3.x*t; F.y=C.position.y+v3.y*t; F.z=1.3;
+  F.s=pos.taille*(tel?.98:1.1);
+}
+let retour=null, pousse=false;
+function ouvrir(j){
+  if(fx.ouvert) return; const u=boites[j].userData;
+  retour=document.activeElement; fx.ouvert=true; fx.j=j; u.spin=u.g.rotation.y; remplir(j%N);
+  fiche.hidden=false; zone.classList.add('b3-en-fiche'); document.documentElement.classList.add('b3-fiche-ouverte');
+  if(window.gsap&&!calme){gsap.fromTo(panneau,{xPercent:innerWidth<700?0:105,yPercent:innerWidth<700?105:0},{xPercent:0,yPercent:0,duration:.95,ease:'expo.out',delay:.18});
+    gsap.fromTo(fiche.querySelectorAll('.b3f-fermer,.b3f-nav,.b3f-tourner'),{opacity:0,y:12},{opacity:1,y:0,duration:.6,delay:.6,stagger:.08,ease:'power2.out'})}
+  apparaitre(); panneau.scrollTop=0;
+  history.pushState({b3:BOISSONS[j%N].id},'','#boisson-'+BOISSONS[j%N].id); pousse=true;
+  setTimeout(()=>fiche.querySelector('.b3f-fermer').focus({preventScroll:true}),50); lancer();
+}
+function fermer(parHistorique){
+  if(!fx.ouvert) return; fx.ouvert=false;
+  zone.classList.remove('b3-en-fiche'); document.documentElement.classList.remove('b3-fiche-ouverte');
+  const fin=()=>{if(!fx.ouvert)fiche.hidden=true};
+  if(window.gsap&&!calme){gsap.to(panneau,{xPercent:innerWidth<700?0:105,yPercent:innerWidth<700?105:0,duration:.6,ease:'power3.in',onComplete:fin});gsap.to(fiche.querySelectorAll('.b3f-fermer,.b3f-nav,.b3f-tourner'),{opacity:0,duration:.3})} else fin();
+  if(pousse&&!parHistorique){pousse=false;history.back()} else pousse=false;
+  if(retour&&retour.focus) retour.focus({preventScroll:true});
+}
+function voisin(d){
+  tourner(d); const j=mod(Math.round(vise),N), u=boites[j].userData; u.spin=u.g.rotation.y; fx.j=j; remplir(j); apparaitre(true); panneau.scrollTop=0;
+  history.replaceState({b3:BOISSONS[j].id},'','#boisson-'+BOISSONS[j].id);
+}
+addEventListener('popstate',()=>{if(fx.ouvert)fermer(true)});
+voirBtn.addEventListener('click',()=>ouvrir(mod(Math.round(vise),N)));
+fiche.querySelector('.b3f-fermer').addEventListener('click',()=>fermer());
+fiche.querySelector('.b3f-prec').addEventListener('click',()=>voisin(-1));
+fiche.querySelector('.b3f-suiv').addEventListener('click',()=>voisin(1));
+fiche.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();fermer()}
+  else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.target.closest('.b3f-panneau')){e.preventDefault();voisin(e.key==='ArrowLeft'?-1:1)}
+  else if(e.key==='Tab'){const f=[...fiche.querySelectorAll('button,[href],[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null),a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
+});
+// la page ne défile pas sous la fiche : la molette fait défiler le panneau
+fiche.addEventListener('wheel',e=>{e.preventDefault();panneau.scrollTop+=e.deltaY},{passive:false});
+fiche.addEventListener('touchmove',e=>{if(!e.target.closest('.b3f-panneau'))e.preventDefault()},{passive:false});
+// glisser à gauche fait tourner la canette
+{let x=null;
+ fiche.addEventListener('pointerdown',e=>{if(e.target.closest('button,.b3f-panneau'))return;x=e.clientX;fx.glisse=true;fiche.setPointerCapture(e.pointerId)});
+ fiche.addEventListener('pointermove',e=>{if(x==null)return;const u=boites[fx.j].userData;u.spin+=(e.clientX-x)*.012;x=e.clientX});
+ const fin=()=>{x=null;fx.glisse=false};fiche.addEventListener('pointerup',fin);fiche.addEventListener('pointercancel',fin);}
+// un clic sur une canette : celle du milieu ouvre sa fiche, une autre vient au milieu
+$('.b3-vue').addEventListener('click',e=>{
+  if(e.target.closest('button')||fx.ouvert||!pret) return;
+  const r=toile.getBoundingClientRect(); ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-((e.clientY-r.top)/r.height*2-1)},C);
+  const hit=ray.intersectObjects(boites.filter(b=>b.visible),true)[0]; if(!hit) return;
+  let o=hit.object; while(o&&!boites.includes(o)) o=o.parent; if(!o) return;
+  const j=boites.indexOf(o), i=mod(Math.round(vise),N);
+  if(j%N===i) ouvrir(j); else versIndex(j%N);
+});
+
 /* ---------- taille ---------- */
 function taille(){
   const r=toile.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height),asp=w/h;
@@ -373,7 +518,12 @@ function image(t){
   texte(i);
   lc.set(BOISSONS[i].lueur); lueur.color.lerp(lc,.06); lueur.intensity+=(2.2-lueur.intensity)*.05;
   souris.x+=(souris.vx-souris.x)*.05; souris.y+=(souris.vy-souris.y)*.05;
-  cadre.rotation.y=souris.x*.07; cadre.rotation.x=souris.y*.04;
+  // avancée de la fiche (aller et retour à vitesse constante, la courbe est appliquée au placement)
+  const vit=calme?99:1/.95;
+  boites.forEach((b,j)=>{const u=b.userData,c=fx.ouvert&&j===fx.j?1:0;u.fl=Math.max(0,Math.min(1,(u.fl||0)+(c?1:-1)*dt*vit));if(c&&!fx.glisse)u.spin+=dt*.35});
+  fx.aw=Math.max(0,Math.min(1,fx.aw+(fx.ouvert?1:-1)*dt*vit*1.1));
+  if(fx.aw>0) cible();
+  cadre.rotation.y=souris.x*.07*(1-fx.aw); cadre.rotation.x=souris.y*.04*(1-fx.aw);
   place(t,dt); R.render(S,C);
 }
 function boucle(t){if(!vu||!pret||fige) return; requestAnimationFrame(boucle); image(t)}
