@@ -53,10 +53,10 @@
   .b3-nom{font-size:clamp(30px,9.6vw,54px)}
   .b3-dit{width:100%;font-size:14.5px}
   .b3-agir{margin-top:10px}
-  .b3-choix{gap:8px;margin-top:14px}
+  .b3-choix{gap:5px;margin-top:14px}
   .b3-choix span{display:none}
-  .b3-choix i{width:22px}
-  .b3-choix button[aria-current=true] i{width:44px}
+  .b3-choix i{width:15px}
+  .b3-choix button[aria-current=true] i{width:36px}
   .b3-indice{display:none}
 }
 @media (max-width:1560px){.b3-choix span{display:none}}
