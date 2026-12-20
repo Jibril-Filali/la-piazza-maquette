@@ -1,27 +1,28 @@
 /* Boissons en 3D (accueil) : carrousel de canettes en arc sur fond sombre, la lueur suit le parfum */
 .boissons3d{--b3-lueur:#e0242c;position:relative;color:#fdf6ea;background:#070505;padding:0;overflow:hidden}
-.b3-scene{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;
+.b3-scene{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;
+  padding:clamp(110px,15vh,150px) 0 clamp(18px,3.5vh,40px);
   background:radial-gradient(70% 55% at 50% -8%,rgba(255,240,225,.16),transparent 70%),radial-gradient(120% 90% at 50% 40%,#1b1412 0%,#0b0807 55%,#050404 100%)}
-/* lueur colorée en bas, comme un socle éclairé */
 .b3-scene::before{content:"";position:absolute;left:50%;bottom:-32vh;width:min(1100px,130vw);height:62vh;translate:-50% 0;border-radius:50%;
   background:radial-gradient(closest-side,var(--b3-lueur),transparent);opacity:.42;filter:blur(30px);transition:background .8s ease;pointer-events:none}
 /* fin grain pour éviter l'aplat numérique */
 .b3-scene::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.b3-scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0;transition:opacity .9s ease}
+.b3-vue{position:relative;z-index:1;min-height:0}
+.b3-vue canvas{position:absolute;inset:-8% 0 0;width:100%;height:108%;display:block;pointer-events:none;opacity:0;transition:opacity .9s ease}
 .boissons3d.pret canvas{opacity:1}
-.b3-haut{position:absolute;z-index:2;left:0;right:0;top:clamp(80px,11vh,120px);display:flex;justify-content:space-between;align-items:flex-start;padding:0 clamp(20px,5.55vw,100px);pointer-events:none}
+.b3-haut{position:absolute;z-index:2;left:0;right:0;top:clamp(34px,6vh,64px);display:flex;justify-content:space-between;align-items:flex-start;padding:0 clamp(20px,5.55vw,100px);pointer-events:none}
 .b3-sur{margin:0;font:400 clamp(20px,1.8vw,28px)/1 var(--affiche);text-transform:uppercase;color:var(--sable)}
 .b3-sur span{display:block;margin-top:4px;font:500 1.35em/1.2 "WindSong",cursive;text-transform:none;color:#fdf6ea}
 .b3-num{margin:0;font-weight:700;font-size:15px;letter-spacing:.14em;opacity:.75;font-variant-numeric:tabular-nums}
-.b3-fleche{position:absolute;z-index:3;top:41%;translate:0 -50%;width:56px;height:56px;border-radius:50%;border:1px solid rgba(253,246,234,.28);background:rgba(10,7,6,.35);backdrop-filter:blur(6px);color:#fdf6ea;cursor:pointer;display:grid;place-items:center;transition:background .25s,border-color .25s,transform .25s}
+.b3-fleche{position:absolute;z-index:3;top:50%;translate:0 -50%;width:56px;height:56px;border-radius:50%;border:1px solid rgba(253,246,234,.28);background:rgba(10,7,6,.35);backdrop-filter:blur(6px);color:#fdf6ea;cursor:pointer;display:grid;place-items:center;transition:background .25s,border-color .25s,transform .25s}
 .b3-fleche svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .b3-fleche:hover{background:rgba(253,246,234,.14);border-color:#fdf6ea}
 .b3-fleche:active{transform:scale(.94)}
 .b3-avant{left:calc(50% - clamp(170px,14vw,240px))}
 .b3-apres{right:calc(50% - clamp(170px,14vw,240px))}
-.b3-bas{position:absolute;z-index:2;left:0;right:0;bottom:clamp(18px,3.5vh,40px);display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px}
-.b3-nom{margin:0;font:400 clamp(48px,6vw,104px)/.88 var(--affiche);text-transform:uppercase;font-style:oblique 10deg;letter-spacing:-.01em;filter:drop-shadow(0 8px 28px rgba(0,0,0,.6))}
+.b3-bas{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px}
+.b3-nom{margin:clamp(6px,1.5vh,18px) 0 0;font:400 clamp(40px,min(6.2vw,10vh),112px)/.95 var(--affiche);text-transform:uppercase;font-style:oblique 10deg;letter-spacing:-.01em;filter:drop-shadow(0 8px 28px rgba(0,0,0,.6))}
 .b3-l{display:block;overflow:hidden;padding:0 .08em .04em}
 .b3-l>span{display:block}
 .b3-agir{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 16px;margin-top:16px}
@@ -29,25 +30,34 @@
 .b3-commande{border:0;border-radius:999px;background:#fdf6ea;color:var(--brun);padding:12px 22px;font:400 15px/1 var(--affiche);text-transform:uppercase;cursor:pointer;min-height:44px;transition:background .2s,transform .2s}
 .b3-commande:hover{background:var(--b3-lueur);color:#fff}
 .b3-prix{font-size:14px;opacity:.7}
-.b3-barre{--degrade:linear-gradient(90deg,#e0242c,#3aa0e8);position:relative;width:min(560px,78vw);height:28px;margin-top:20px;cursor:pointer;touch-action:none}
-.b3-barre::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;translate:0 -50%;border-radius:4px;background:var(--degrade);box-shadow:0 0 18px rgba(255,255,255,.12)}
-.b3-curseur{position:absolute;top:50%;left:0;width:22px;height:22px;translate:-50% -50%;border-radius:50%;background:var(--b3-lueur);border:3px solid #fdf6ea;box-shadow:0 0 0 6px color-mix(in srgb,var(--b3-lueur) 30%,transparent),0 0 24px var(--b3-lueur);transition:background .6s}
-.b3-indice{margin:12px 0 0;font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;opacity:.55}
+.b3-choix{display:flex;gap:clamp(10px,1.6vw,26px);margin-top:clamp(16px,2.6vh,28px)}
+.b3-choix button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:9px;padding:8px 2px;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(253,246,234,.42);transition:color .3s}
+.b3-choix i{display:block;width:34px;height:3px;border-radius:3px;background:rgba(253,246,234,.25);transition:width .45s cubic-bezier(.2,.8,.2,1),background .45s,box-shadow .45s}
+.b3-choix button:hover{color:rgba(253,246,234,.8)}
+.b3-choix button:hover i{background:rgba(253,246,234,.6)}
+.b3-choix button[aria-current=true]{color:#fdf6ea}
+.b3-choix button[aria-current=true] i{width:64px;background:var(--c);box-shadow:0 0 14px var(--c)}
+.b3-indice{position:absolute;z-index:2;right:clamp(20px,5.55vw,100px);bottom:clamp(22px,3.8vh,44px);margin:0;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;opacity:.45;writing-mode:vertical-rl;padding-bottom:46px}
+.b3-indice::after{content:"";position:absolute;bottom:0;left:50%;width:1px;height:36px;background:linear-gradient(#fdf6ea,transparent);animation:b3-descend 1.8s ease-in-out infinite}
+@keyframes b3-descend{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 .b3-note{position:absolute;z-index:2;left:clamp(20px,5.55vw,100px);bottom:clamp(18px,3.5vh,40px);margin:0;max-width:21em;font-size:13.5px;line-height:1.5;opacity:.7;text-align:left}
 .b3-note button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .b3-note button:hover{opacity:1;color:#fff}
 .boissons3d :focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media (max-width:1100px){.b3-note{display:none}}
 @media (max-width:700px){
-  .b3-scene{min-height:560px}
-  .b3-haut{top:76px}
-  .b3-bas{bottom:calc(84px + env(safe-area-inset-bottom))}
-  .b3-fleche{top:44%;width:46px;height:46px}
+  .b3-scene{min-height:560px;padding:104px 0 calc(84px + env(safe-area-inset-bottom))}
+  .b3-haut{top:28px}
+  .b3-fleche{width:44px;height:44px}
   .b3-avant{left:10px}.b3-apres{right:10px}
-  .b3-nom{font-size:clamp(44px,14vw,70px)}
+  .b3-nom{font-size:clamp(30px,9.6vw,54px)}
   .b3-dit{width:100%;font-size:14.5px}
-  .b3-agir{margin-top:12px}
-  .b3-barre{margin-top:14px}
+  .b3-agir{margin-top:10px}
+  .b3-choix{gap:8px;margin-top:14px}
+  .b3-choix span{display:none}
+  .b3-choix i{width:22px}
+  .b3-choix button[aria-current=true] i{width:44px}
   .b3-indice{display:none}
 }
-@media (prefers-reduced-motion:reduce){.b3-scene canvas,.b3-curseur{transition:none}}
+@media (max-width:1560px){.b3-choix span{display:none}}
+@media (prefers-reduced-motion:reduce){.b3-vue canvas,.b3-choix i{transition:none}.b3-indice::after{animation:none}}

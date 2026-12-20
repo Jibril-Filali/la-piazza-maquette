@@ -1,39 +1,58 @@
 /* Les boissons en 3D (accueil) : un carrousel de canettes posées en arc, celle du milieu en avant
    avec son nom en très grand dessous. On fait défiler la page pour passer d'une canette à l'autre ;
-   les flèches et la barre de couleur font la même chose.
+   les flèches et le sélecteur du bas font la même chose.
    Les canettes sont modélisées ici avec three.js (profil d'une canette 33 cl fine : fond bombé,
    bord roulé, opercule et anneau) et éclairées par un petit studio de bandes lumineuses.
-   Les étiquettes sont dessinées en code avec le logo La Piazza : aucun modèle ni image téléchargés,
-   donc rien à créditer. Les six parfums sont des exemples en attendant la carte des boissons de Stefano. */
+   Les étiquettes sont dessinées en code (aucun modèle ni image téléchargés). */
 (()=>{
 const zone=document.getElementById('boissons3d'); if(!zone||!window.THREE) return;
 const T=THREE, TAU=Math.PI*2, calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const petit=()=>innerWidth<700;
 
-const PARFUMS=[
-  {nom:'Cola',l1:'Cola',l2:'Italiana',gout:'Cola',dit:'Le classique, bien frais',fond:'#a3121a',encre:'#fdf6ea',lueur:'#e0242c'},
-  {nom:'Aranciata',l1:'Aranciata',l2:'Rossa',gout:'Orange',dit:"Soda à l'orange",fond:'#e5561a',encre:'#fdf6ea',lueur:'#ff7a2e'},
-  {nom:'Limonata',l1:'Limonata',l2:'Siciliana',gout:'Citron',dit:'Soda au citron',fond:'#e8b31f',encre:'#2b0a08',lueur:'#ffd23d'},
-  {nom:'Tè pesca',l1:'Tè alla',l2:'Pesca',gout:'Pêche',dit:'Thé glacé à la pêche',fond:'#d9774a',encre:'#2b0a08',lueur:'#ff9a66'},
-  {nom:'Pompelmo',l1:'Pompelmo',l2:'Rosa',gout:'Pamplemousse',dit:'Soda au pamplemousse rose',fond:'#c8365c',encre:'#fdf6ea',lueur:'#ff4f80'},
-  {nom:'Acqua frizzante',l1:'Acqua',l2:'Frizzante',gout:'Pétillante',dit:'Eau pétillante',fond:'#1c5d8c',encre:'#fdf6ea',lueur:'#3aa0e8'}
+/* Les boissons de La Piazza (liste donnée par le restaurant). Les étiquettes reprennent les couleurs
+   et le nom de chaque marque pour la maquette ; sur le vrai site, on mettra les visuels officiels. */
+const BOISSONS=[
+  {nom:'Coca-Cola',type:'Original',lueur:'#e4202e',fond:['#e8202d','#c3121f'],cl:'33 cl',
+   marque:{txt:'Coca-Cola',police:'500 # "WindSong",cursive',taille:200,couleur:'#ffffff',gras:7,sens:'h',y:.44},motif:'vague',sous:{txt:'GOÛT ORIGINAL',couleur:'#ffffff'}},
+  {nom:'Fanta',type:'Orange',lueur:'#ff8a1c',fond:['#ff9a1f','#f06a0c'],cl:'33 cl',
+   marque:{txt:'Fanta',police:'400 # "Gajraj One",sans-serif',taille:250,couleur:'#0a3d91',contour:'#ffffff',sens:'h',y:.46,penche:-.12},motif:'oranges',sous:{txt:'ORANGE',couleur:'#0a3d91'}},
+  {nom:'Orangina',type:'Avec pulpe',lueur:'#ffb21f',fond:['#ffc93c','#f39200'],cl:'33 cl',
+   marque:{txt:'Orangina',police:'800 # "Hanken Grotesk",sans-serif',taille:190,couleur:'#13428f',contour:'#ffffff',sens:'h',y:.46},motif:'pulpe',sous:{txt:'SECOUEZ-MOI',couleur:'#13428f'}},
+  {nom:'Schweppes',type:'Agrumes',lueur:'#ffd400',fond:['#ffe14d','#f2c200'],cl:'33 cl',
+   marque:{txt:'Schweppes',police:'800 # "Hanken Grotesk",sans-serif',taille:150,couleur:'#151515',sens:'v'},motif:'fontaine',sous:{txt:'AGRUMES',couleur:'#151515'}},
+  {nom:'Sprite',type:'Citron, citron vert',lueur:'#22c35e',fond:['#2bb24c','#006b35'],cl:'33 cl',
+   marque:{txt:'Sprite',police:'800 # "Hanken Grotesk",sans-serif',taille:240,couleur:'#ffffff',contour:'#0b4f2a',sens:'v'},motif:'bulles',sous:{txt:'CITRON · CITRON VERT',couleur:'#ffe14d'}},
+  {nom:'7Up',type:'Citron',lueur:'#1fb35a',fond:['#14a24f','#007a3a'],cl:'33 cl',
+   marque:{txt:'7UP',police:'400 # "Anton",sans-serif',taille:300,couleur:'#ffffff',sens:'h',y:.46,point:'#e4002b'},motif:'bulles',sous:{txt:'SAVEUR CITRON',couleur:'#ffffff'}},
+  {nom:'Lipton Ice Tea',type:'Pêche',lueur:'#ffc21a',fond:['#ffd400','#f7a21b'],cl:'33 cl',
+   marque:{txt:'Lipton',police:'800 # "Hanken Grotesk",sans-serif',taille:170,couleur:'#e41b13',contour:'#ffffff',sens:'h',y:.36},motif:'peches',sous:{txt:'ICE TEA',couleur:'#00843d',grand:true}},
+  {nom:'Fuze Tea',type:'Pêche, hibiscus',lueur:'#ff8f5e',fond:['#f9b38a','#e2734a'],cl:'33 cl',
+   marque:{txt:'FUZE TEA',police:'400 # "Anton",sans-serif',taille:180,couleur:'#2a1a12',sens:'v'},motif:'feuilles',sous:{txt:'PÊCHE · HIBISCUS',couleur:'#2a1a12'}},
+  {nom:'Arizona',type:'Thé vert',lueur:'#5fd0b0',fond:['#a6e3cf','#57b99c'],cl:'50 cl',forme:[1.08,1.12],
+   marque:{txt:'AriZona',police:'500 # "WindSong",cursive',taille:180,couleur:'#5a3218',gras:6,sens:'h',y:.4},motif:'fleurs',sous:{txt:'THÉ VERT',couleur:'#5a3218'}},
+  {nom:'Oasis',type:'Tropical',lueur:'#ff9f1a',fond:['#ffd23a','#ff7a00'],cl:'33 cl',
+   marque:{txt:'Oasis',police:'400 # "Gajraj One",sans-serif',taille:230,couleur:'#1f8a3c',contour:'#ffffff',sens:'h',y:.46},motif:'fruits',sous:{txt:'TROPICAL',couleur:'#1f8a3c'}},
+  {nom:'Red Bull',type:'Energy drink',lueur:'#3a63d8',fond:['#1b2c6b','#0e1a45'],cl:'25 cl',forme:[.9,.9],
+   marque:{txt:'Red Bull',police:'400 # "Anton",sans-serif',taille:150,couleur:'#d81e3a',sens:'h',y:.62,soleil:'#ffcc00'},motif:'damier',sous:{txt:'ENERGY DRINK',couleur:'#ffffff'}}
 ];
-const N=PARFUMS.length, PLACES=12;               // 12 canettes sur l'arc, chaque parfum deux fois
+const N=BOISSONS.length, PLACES=N<9?N*2:N;           // assez de canettes pour remplir l'arc
 const $=s=>zone.querySelector(s);
 
-/* ---------- texte, barre et flèches ---------- */
+/* ---------- texte, sélecteur et flèches ---------- */
 const nomEl=$('.b3-nom'), ditEl=$('.b3-dit'), numEl=$('.b3-num'), btn=$('.b3-commande');
-const barre=$('.b3-barre'), curseur=$('.b3-curseur');
-barre.style.setProperty('--degrade',`linear-gradient(90deg,${PARFUMS.map((p,i)=>`${p.lueur} ${Math.round(i/(N-1)*100)}%`).join(',')})`);
+// le sélecteur du bas : un trait par boisson, celui de la boisson montrée s'allonge et prend sa couleur
+const choix=$('.b3-choix');
+choix.innerHTML=BOISSONS.map((p,i)=>`<button type="button" data-i="${i}" style="--c:${p.lueur}" aria-label="${p.nom}"><i></i><span>${p.nom}</span></button>`).join('');
+const traits=[...choix.children];
 let affiche=-1;
 function texte(i,direct){
-  if(i===affiche) return; const avant=affiche; affiche=i; const p=PARFUMS[i];
+  if(i===affiche) return; const avant=affiche; affiche=i; const p=BOISSONS[i];
   zone.style.setProperty('--b3-lueur',p.lueur);
-  numEl.textContent=`0${i+1} / 0${N}`;
+  const deux=n=>String(n).padStart(2,'0'); numEl.textContent=`${deux(i+1)} / ${deux(N)}`;
   btn.dataset.ajout='boissons:'+p.nom; btn.setAttribute('aria-label','Commander '+p.nom);
-  barre.setAttribute('aria-valuenow',i+1); barre.setAttribute('aria-valuetext',p.nom);
-  const html=`<span class="b3-l"><span>${p.l1}</span></span><span class="b3-l"><span>${p.l2}</span></span>`;
-  ditEl.textContent=p.dit+' · canette 33 cl';
+  traits.forEach((t,k)=>t.setAttribute('aria-current',k===i?'true':'false'));
+  const html=`<span class="b3-l"><span>${p.nom}</span></span>`;
+  ditEl.textContent=`${p.type} · canette ${p.cl}`;
   if(direct||calme||!window.gsap||avant<0){nomEl.innerHTML=html;return}
   const sens=i>avant?1:-1;
   gsap.killTweensOf(nomEl.querySelectorAll('.b3-l > span'));
@@ -111,44 +130,61 @@ function gouttes(){
 
 /* Étiquette : dessinée deux fois avec les mêmes formes, une fois en couleurs, une fois en
    « matières » (vert = rugosité, bleu = métal) pour que l'encre, le blanc et l'alu nu ne brillent pas pareil. */
-const MAT={fond:[.36,.5],blanc:[.42,.06],encre:[.38,.3],alu:[.13,1]};
-let logo=null;
-function etiquette(p){
-  const W=petit()?1024:2048, H=Math.round(W*.6875), k=W/2048;
-  const faire=mode=>{
+const MAT={fond:[.34,.45],blanc:[.4,.06],encre:[.38,.3],alu:[.13,1]};
+function etiquette(b){
+  const faire=(mode,W)=>{
+    const H=Math.round(W*.6875), k=W/2048, F=W/2;     // F : le milieu de la face
     const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
     const col=(genre,couleur)=>mode==='c'?couleur:`rgb(0,${Math.round(MAT[genre][0]*255)},${Math.round(MAT[genre][1]*255)})`;
-    // fond du parfum, un peu plus sombre en bas
-    x.fillStyle=col('fond',p.fond);x.fillRect(0,0,W,H);
-    if(mode==='c'){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,255,255,.10)');g.addColorStop(.55,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.28)');x.fillStyle=g;x.fillRect(0,0,W,H);
-      // la nappe à carreaux de la maison, en ton sur ton
-      const pas=46*k;x.fillStyle='rgba(0,0,0,.045)';for(let i=0;i*pas<W;i++)x.fillRect(i*pas*2,0,pas,H);for(let j=0;j*pas<H;j++)x.fillRect(0,j*pas*2,W,pas);}
+    const genre=couleur=>/^#f[a-f0-9]f[a-f0-9]f/i.test(couleur)||couleur==='#ffffff'?'blanc':'encre';
+    let g=7; const h=()=>(g=(g*16807)%2147483647)/2147483647;
+    // fond de la marque, en dégradé vertical
+    if(mode==='c'){const d=x.createLinearGradient(0,0,0,H);d.addColorStop(0,b.fond[0]);d.addColorStop(1,b.fond[1]);x.fillStyle=d}else x.fillStyle=col('fond');
+    x.fillRect(0,0,W,H);
+    const rond=(cx,cy,r,couleur,gen)=>{x.fillStyle=col(gen||genre(couleur),couleur);x.beginPath();x.arc(cx,cy,r,0,TAU);x.fill()};
+    // motif propre à chaque boisson
+    const m=b.motif;
+    if(m==='vague'){x.fillStyle=col('blanc','#ffffff');x.beginPath();x.moveTo(0,H*.68);for(let X=0;X<=W;X+=8)x.lineTo(X,H*.66+Math.sin(X/W*TAU*2)*40*k);for(let X=W;X>=0;X-=8)x.lineTo(X,H*.71+Math.sin(X/W*TAU*2+.6)*46*k);x.fill()}
+    if(m==='oranges'||m==='fruits'){for(let i=0;i<14;i++){const cx=h()*W,cy=H*(.12+h()*.76),r=(40+h()*60)*k;
+      if(m==='oranges'){rond(cx,cy,r,'#ffb347','fond');rond(cx,cy,r*.82,'#ffd27a','fond')}else{const t=['#e8322b','#1f8a3c','#ffe14d','#ff5f8a'][i%4];rond(cx,cy,r*.7,t,'fond')}}}
+    if(m==='pulpe'){for(let i=0;i<260;i++)rond(h()*W,H*(.1+h()*.8),(3+h()*7)*k,'#fff3c4','fond')}
+    if(m==='fontaine'){x.strokeStyle=col('alu','#d9dbde');x.lineWidth=3*k;for(let i=0;i<9;i++){x.beginPath();x.moveTo(F-30*k+i*8*k,H*.92);x.quadraticCurveTo(F-260*k+i*65*k,H*.55,F-420*k+i*105*k,H*.88);x.stroke()}}
+    if(m==='bulles'){for(let i=0;i<70;i++){const r=(6+h()*26)*k;x.strokeStyle=col('alu','#e6f5ea');x.lineWidth=3*k;x.beginPath();x.arc(h()*W,H*(.1+h()*.82),r,0,TAU);x.stroke()}}
+    if(m==='peches'){for(let i=0;i<8;i++){const cx=h()*W,cy=H*(.55+h()*.33),r=(60+h()*50)*k;rond(cx,cy,r,'#f26b3a','fond');rond(cx-r*.3,cy-r*.3,r*.35,'#ffb07a','fond')}}
+    if(m==='feuilles'||m==='fleurs'){for(let i=0;i<16;i++){const cx=h()*W,cy=H*(.1+h()*.8),r=(30+h()*40)*k;x.save();x.translate(cx,cy);x.rotate(h()*TAU);
+      if(m==='feuilles'){x.fillStyle=col('fond','#5c8f3a');x.beginPath();x.ellipse(0,0,r*1.4,r*.5,0,0,TAU);x.fill()}
+      else{for(let p=0;p<5;p++){x.rotate(TAU/5);x.fillStyle=col('blanc','#f6b7c8');x.beginPath();x.ellipse(r*.55,0,r*.55,r*.32,0,0,TAU);x.fill()}rond(0,0,r*.22,'#d94f7a','encre')}x.restore()}}
+    if(m==='damier'){const pas=110*k;for(let i=0;i*pas<W;i++)for(let j=0;j*pas<H;j++)if((i+j)%2){x.fillStyle=col('alu','#c9ccd2');x.fillRect(i*pas,j*pas,pas,pas)}}
     // alu nu en haut (épaule et col) et en bas, avec deux filets
     x.fillStyle=col('alu','#d6d8dc');x.fillRect(0,0,W,H*.058);x.fillRect(0,H*.972,W,H*.03);
     x.fillRect(0,H*.085,W,5*k);x.fillRect(0,H*.935,W,5*k);
-    const encre=p.encre==='#2b0a08'?'encre':'blanc';
-    const ecrire=(txt,cx,cy,taille,police,genre,couleur,ang=-Math.PI/2,espace=0)=>{x.save();x.translate(cx,cy);x.rotate(ang);x.font=police.replace('#',taille*k+'px');
-      if('letterSpacing' in x) x.letterSpacing=espace*k+'px';x.textAlign='center';x.textBaseline='middle';x.fillStyle=col(genre,couleur);x.fillText(txt,0,0);x.restore()};
-    // grand logo vertical sur la face
-    if(logo){const L=H*.76,l=L*logo.height/logo.width;x.save();x.translate(W/2,H*.5);x.rotate(-Math.PI/2);
-      const m=document.createElement('canvas');m.width=Math.ceil(L);m.height=Math.ceil(l);const mx=m.getContext('2d');mx.drawImage(logo,0,0,L,l);mx.globalCompositeOperation='source-in';mx.fillStyle=col(encre,p.encre);mx.fillRect(0,0,L,l);
-      x.drawImage(m,-L/2,-l/2);x.restore()}
-    // à droite du logo : le goût, en colonne
-    ecrire(p.gout.toUpperCase(),W/2+455*k,H*.5,96,'800 # "Hanken Grotesk",sans-serif',encre,p.encre,-Math.PI/2,6);
-    ecrire(p.l1+' '+p.l2,W/2+548*k,H*.5,40,'italic 400 # "Hanken Grotesk",sans-serif',encre,p.encre,-Math.PI/2,2);
-    // à gauche : contenance
-    ecrire('33 cl',W/2-450*k,H*.78,58,'800 # "Hanken Grotesk",sans-serif',encre,p.encre);
-    ecrire('SERVIR BIEN FRAIS',W/2-450*k,H*.36,30,'700 # "Hanken Grotesk",sans-serif',encre,p.encre,-Math.PI/2,5);
-    // le dos : adresse, code-barres décoratif
-    const dos=W*.06;
-    ecrire('PIZZERIA LA PIAZZA',dos,H*.5,34,'800 # "Hanken Grotesk",sans-serif',encre,p.encre,-Math.PI/2,6);
-    ecrire('Rue Général Saussier · Troyes',dos+52*k,H*.5,28,'400 # "Hanken Grotesk",sans-serif',encre,p.encre,-Math.PI/2,1);
-    ecrire('Canette recyclable',dos+96*k,H*.5,24,'400 # "Hanken Grotesk",sans-serif',encre,p.encre,-Math.PI/2,1);
+    const ecrire=(txt,cx,cy,taille,police,couleur,o={})=>{x.save();x.translate(cx,cy);x.rotate(o.ang||0);if(o.penche)x.transform(1,0,o.penche,1,0,0);
+      x.font=police.replace('#',taille*k+'px');if('letterSpacing' in x)x.letterSpacing=(o.espace||0)*k+'px';x.textAlign='center';x.textBaseline='middle';
+      if(o.max){const w=x.measureText(txt).width;if(w>o.max*k){const s=o.max*k/w;x.scale(s,s)}}
+      if(o.contour){x.lineJoin='round';x.lineWidth=(o.ep||16)*k;x.strokeStyle=col(genre(o.contour),o.contour);x.strokeText(txt,0,0)}
+      x.fillStyle=col(genre(couleur),couleur);if(o.gras){x.lineWidth=o.gras*k;x.strokeStyle=x.fillStyle;x.strokeText(txt,0,0)}x.fillText(txt,0,0);x.restore()};
+    const M=b.marque;
+    if(M.soleil){rond(F,H*.4,190*k,M.soleil,'encre');}
+    if(M.point){rond(F+70*k,H*.47,120*k,M.point,'encre')}
+    if(M.sens==='v'){
+      ecrire(M.txt,F,H*.5,M.taille,M.police,M.couleur,{ang:-Math.PI/2,contour:M.contour,max:H/k*.8,espace:2});
+      ecrire(b.sous.txt,F+175*k,H*.5,40,'800 # "Hanken Grotesk",sans-serif',b.sous.couleur,{ang:-Math.PI/2,espace:8,max:H/k*.7});
+    }else{
+      ecrire(M.txt,F,H*M.y,M.taille,M.police,M.couleur,{contour:M.contour,gras:M.gras,penche:M.penche,max:820});
+      if(b.sous.grand) ecrire(b.sous.txt,F,H*.58,130,'400 # "Anton",sans-serif',b.sous.couleur,{espace:6,contour:'#ffffff',ep:12});
+      else ecrire(b.sous.txt,F,H*(M.y+.16),44,'800 # "Hanken Grotesk",sans-serif',b.sous.couleur,{espace:8,max:700});
+    }
+    const ink=b.sous.couleur;
+    ecrire(b.cl,F,H*.86,52,'800 # "Hanken Grotesk",sans-serif',ink);
+    // le dos : petites mentions et code-barres décoratif
+    ecrire(b.nom.toUpperCase()+' · '+b.type.toUpperCase(),W*.06,H*.5,30,'800 # "Hanken Grotesk",sans-serif',ink,{ang:-Math.PI/2,espace:5,max:H/k*.7});
+    ecrire('À servir bien frais · Canette recyclable',W*.06+48*k,H*.5,24,'400 # "Hanken Grotesk",sans-serif',ink,{ang:-Math.PI/2,espace:1});
     const bx=W*.93,by=H*.62,bw=110*k,bh=250*k;x.fillStyle=col('blanc','#fdf6ea');x.fillRect(bx-bw/2,by-bh/2,bw,bh);
     let g2=11;x.fillStyle=col('encre','#1a1210');for(let yy=by-bh/2+16*k;yy<by+bh/2-30*k;){const e=(1+(g2=(g2*7+3)%11)%4)*2.2*k;x.fillRect(bx-bw/2+12*k,yy,bw-24*k,e);yy+=e+(1+g2%3)*2.4*k}
     const t=new T.CanvasTexture(c);if(mode==='c')t.encoding=T.sRGBEncoding;t.anisotropy=R.capabilities.getMaxAnisotropy();return t;
   };
-  return {c:faire('c'),m:faire('m')};
+  const W=petit()?1024:1536;
+  return {c:faire('c',W),m:faire('m',512)};
 }
 
 const cadre=new T.Group(); S.add(cadre);
@@ -160,6 +196,7 @@ function canette(p,etq){
     clearcoat:1,clearcoatRoughness:.1,clearcoatNormalMap:nappeGouttes,clearcoatNormalScale:new T.Vector2(.22,.22)});
   g.add(new T.Mesh(corpsGeo,mat),new T.Mesh(fondGeo,aluMat),new T.Mesh(hautGeo,alu));
   const a=new T.Mesh(anneauGeo,alu);a.rotation.y=.35;g.add(a,new T.Mesh(rivetGeo,alu),new T.Mesh(decoupeGeo,aluMat));
+  if(p.forme) g.scale.set(p.forme[0],p.forme[1],p.forme[0]);
   const pivot=new T.Group(); pivot.add(g); cadre.add(pivot);
   pivot.userData={mat,g,phase:Math.random()*TAU,tour:Math.random()*TAU};
   return pivot;
@@ -168,7 +205,7 @@ function canette(p,etq){
 /* ---------- placement en arc ---------- */
 let cur=0, vise=0, entree=calme?1:0;
 const lisse=v=>{v=Math.max(0,Math.min(1,v));return 1-Math.pow(1-v,3)};
-const pos={pas:1.5,rec:.6,leve:.06,taille:.78,haut:.52};
+const pos={pas:1.5,rec:.6,leve:.06,taille:.78,haut:0};
 function place(t,dt=0){
   boites.forEach((b,j)=>{
     let rel=j-cur; rel=((rel%PLACES)+PLACES*1.5)%PLACES-PLACES/2;   // de -6 à +6
@@ -186,7 +223,7 @@ function place(t,dt=0){
     const face=Math.round(u.tour/TAU)*TAU+(calme?0:Math.sin(t*.0006+u.phase)*.3);
     u.g.rotation.y=u.tour+(face-u.tour)*lisse(avant*1.15)-rel*.5;
     b.scale.setScalar(pos.taille*(.92+.2*avant));
-    const vue=Math.max(0,1-Math.max(0,a-4.2)/.8);
+    const vue=Math.max(0,1-Math.max(0,a-5)/.8);
     b.visible=vue>0;
     const sombre=Math.min(1,a/1.1); u.mat.envMapIntensity=1.25-.95*sombre; u.mat.color.setScalar(1-.78*sombre);
   });
@@ -206,13 +243,8 @@ if(window.gsap&&window.ScrollTrigger&&!calme){
 }
 $('.b3-avant').addEventListener('click',()=>versIndex(Math.round(vise)-1));
 $('.b3-apres').addEventListener('click',()=>versIndex(Math.round(vise)+1));
-barre.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(d){e.preventDefault();versIndex(Math.round(vise)+d)}
-  if(e.key==='Home'){e.preventDefault();versIndex(0)} if(e.key==='End'){e.preventDefault();versIndex(N-1)}});
-{let glisse=false;
- const lire=e=>{const r=barre.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(N-1)};
- barre.addEventListener('pointerdown',e=>{glisse=true;barre.setPointerCapture(e.pointerId);versIndex(Math.round(lire(e)))});
- barre.addEventListener('pointermove',e=>{if(glisse) versIndex(Math.round(lire(e)))});
- barre.addEventListener('pointerup',()=>{glisse=false});}
+choix.addEventListener('click',e=>{const b=e.target.closest('button');if(b) versIndex(+b.dataset.i)});
+choix.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;e.preventDefault();const i=Math.max(0,Math.min(N-1,Math.round(vise)+d));versIndex(i);traits[i].focus()});
 
 /* la souris penche un peu la scène ; sur téléphone, on peut aussi glisser le doigt de côté */
 const souris={x:0,y:0,vx:0,vy:0};
@@ -230,9 +262,11 @@ if(!calme&&window.gsap){
 function taille(){
   const r=toile.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height),asp=w/h;
   R.setSize(w,h,false); C.aspect=asp;
-  if(asp<.8){C.fov=30;pos.pas=1.05;pos.rec=.7;pos.taille=.6;pos.haut=.62;C.position.set(0,.55,9.4)}       // téléphone : la canette du milieu et ses voisines
-  else{C.fov=24;pos.pas=1.5;pos.rec=.6;pos.taille=.78;pos.haut=.52;C.position.set(0,.65,11.6)}
-  C.lookAt(0,asp<.8?.05:.15,0); C.updateProjectionMatrix();
+  // la vue ne prend que le haut de la section : le nom est dessous, jamais par-dessus une canette.
+  // On recule la caméra juste ce qu'il faut pour que la canette du milieu remplisse la hauteur.
+  const tel=innerWidth<700||asp<.8; C.fov=tel?30:24; pos.pas=tel?1.1:1.5; pos.rec=tel?.7:.6; pos.taille=.8;
+  const tg=2*Math.tan(C.fov*Math.PI/360), d=Math.max(2.75/tg,(tel?3.3:5)/(asp*tg));
+  C.position.set(0,.5*d/10,1.3+d); C.lookAt(0,.05,1.3-d*.2); C.updateProjectionMatrix();
 }
 addEventListener('resize',taille);
 
@@ -244,8 +278,7 @@ function image(t){
   cur+=(vise-cur)*(1-Math.exp(-dt*(calme?30:6)));
   const i=Math.round(Math.max(0,Math.min(N-1,cur)));
   texte(i);
-  curseur.style.left=(cur/(N-1)*100)+'%';
-  lc.set(PARFUMS[i].lueur); lueur.color.lerp(lc,.06); lueur.intensity+=(2.2-lueur.intensity)*.05;
+  lc.set(BOISSONS[i].lueur); lueur.color.lerp(lc,.06); lueur.intensity+=(2.2-lueur.intensity)*.05;
   souris.x+=(souris.vx-souris.x)*.05; souris.y+=(souris.vy-souris.y)*.05;
   cadre.rotation.y=souris.x*.07; cadre.rotation.x=souris.y*.04;
   place(t,dt); R.render(S,C);
@@ -256,11 +289,10 @@ new IntersectionObserver(([e])=>{vu=e.isIntersecting;lancer()},{rootMargin:'150p
 
 async function preparer(){
   texte(0,true);
-  const img=new Image(); img.src='../logo/logo-la-piazza-blanc.svg';
-  try{await Promise.all([img.decode(),document.fonts.load('800 60px "Hanken Grotesk"'),document.fonts.load('italic 400 40px "Hanken Grotesk"')]);logo=img}catch{}
+  try{await Promise.all(['800 60px "Hanken Grotesk"','400 60px "Anton"','400 60px "Gajraj One"','500 60px "WindSong"'].map(f=>document.fonts.load(f)))}catch{}
   nappeGouttes=gouttes();
-  const etq=PARFUMS.map(etiquette);
-  for(let j=0;j<PLACES;j++) boites.push(canette(PARFUMS[j%N],etq[j%N]));
+  const etq=BOISSONS.map(etiquette);
+  for(let j=0;j<PLACES;j++) boites.push(canette(BOISSONS[j%N],etq[j%N]));
   R.compile(S,C); pret=true; zone.classList.add('pret'); lancer();
 }
 preparer();
