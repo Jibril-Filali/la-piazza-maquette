@@ -28,7 +28,7 @@
 .entete .resa{background:var(--sable);color:var(--brun);border-radius:999px;padding:16px 24px;font:400 18px/1 var(--affiche);text-transform:uppercase;min-height:0;white-space:nowrap}
 .entete .resa:hover{background:#fff}
 .entete .resa .ico{display:none}
-.entete [data-panier].btn{min-height:50px;padding:10px 18px;background:transparent;color:var(--sable);border:2px solid var(--sable);font-size:17px}
+.entete [data-panier].btn{white-space:nowrap;min-height:50px;padding:10px 18px;background:transparent;color:var(--sable);border:2px solid var(--sable);font-size:17px}
 .entete [data-panier].btn:hover{background:var(--sable);color:var(--brun)}
 .entete .compte{background:var(--sable);color:var(--brun)}
 .entete .ouvrir{display:none}
@@ -36,8 +36,9 @@
 /* pied de page */
 .pied{background:#9b1a1a;color:#fdf6ea;padding:clamp(48px,5vw,72px) 0 0;font-size:17px}
 .pied .w{max-width:1440px}
-.pied .cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr);gap:40px clamp(28px,3.5vw,56px);align-items:start}
-.pied .marque img{width:min(100%,270px);height:auto;margin:0}
+.pied .cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr);gap:40px clamp(28px,3.5vw,56px);align-items:start}
+.pied .marque{display:block;align-self:center}
+.pied .marque img{width:min(100%,380px);height:auto;margin:0}
 .pied h2{font:400 clamp(21px,1.7vw,26px)/1.1 var(--affiche);text-transform:uppercase;color:var(--sable);margin:6px 0 16px}
 .pied p{margin:0 0 12px;line-height:1.45}
 .pied ul{list-style:none;margin:0;padding:0}
@@ -70,12 +71,15 @@
   .entete .menu .tel-menu{font-family:var(--texte);font-weight:700;text-transform:none}
   .entete .appel,.entete .resa{display:none}
   .pied .cols{grid-template-columns:1fr 1fr}
+  .pied .marque{grid-column:1/-1}
+  .pied .marque img{width:min(60vw,360px)}
 }
 @media (max-width:600px){
+  .entete .panier-mot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .entete .in{padding:0 14px}
   .entete [data-panier].btn{min-height:46px;padding:8px 12px}
   .pied .cols{grid-template-columns:1fr}
-  .pied .marque img{width:200px}
+  .pied .marque img{width:min(78vw,320px)}
 }
 @media (max-width:420px){
   .entete .in{grid-template-columns:minmax(0,1fr) 124px minmax(0,1fr);gap:6px}

@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="panier.css">
 <link rel="stylesheet" href="entete.css">
+<link rel="stylesheet" href="salle.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"La Piazza","servesCuisine":["Italienne","Pizza"],"telephone":"+33981326197","priceRange":"20-30 €","address":{"@type":"PostalAddress","streetAddress":"48 rue Général Saussier","postalCode":"10000","addressLocality":"Troyes","addressCountry":"FR"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday"],"opens":"12:00","closes":"14:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday"],"opens":"19:00","closes":"22:30"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Friday","Saturday"],"opens":"12:00","closes":"14:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Friday","Saturday"],"opens":"19:00","closes":"23:00"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":"4.6","reviewCount":"1149"}}</script>
 </head>
 <body>
@@ -18,21 +19,41 @@
 <header class="entete"><div class="in">
   <button class="ouvrir" id="ouvrir" type="button" aria-expanded="false" aria-controls="menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
   <nav class="menu" id="menu" aria-label="Menu principal"><a href="carte.html">La carte</a><a href="salle.html" aria-current=page>La salle</a><a href="infos.html">Horaires et accès</a><a class="resa-menu" href="commander.html?mode=table">Réserver une table</a><a class="tel-menu" href="tel:+33981326197"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>09 81 32 61 97</a></nav>
-  <div class="enseigne"><img class="feuille-b g" src="../photos/basilic-2.webp" alt="" width="179" height="261"><img class="feuille-b d" src="../photos/basilic-1.webp" alt="" width="402" height="219"><a class="logo" href="index.html" aria-label="La Piazza, accueil"><img src="../logo/logo-entete-creme.svg" alt="" width="153" height="112"></a></div>
+  <div class="enseigne"><a class="logo" href="index.html" aria-label="La Piazza, accueil"><img src="../logo/logo-entete-creme.svg" alt="" width="153" height="112"></a></div>
   <div class="actions-t">
     <a class="appel" href="tel:+33981326197" aria-label="Appeler le 09 81 32 61 97"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/></svg><span>09 81 32 61 97</span></a>
     <a class="resa" href="commander.html?mode=table">Réserver</a>
-    <button class="btn" type="button" data-panier aria-label="Panier, vide"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0"/></svg><span class="panier-mot">Panier</span><span class="compte" hidden>0</span></button>
+    <button class="btn" type="button" data-panier aria-label="Ma commande, vide"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0"/></svg><span class="panier-mot">Ma commande</span><span class="compte" hidden>0</span></button>
   </div>
 </div></header>
 <main id="main">
-<div class="page-head"><div class="w"><h1>La salle</h1><p>Poutres, pierres et briques apparentes, en plein centre de Troyes.</p></div></div>
-<figure class="big"><img src="../photos/salle.jpg" alt="La salle de La Piazza"></figure>
-<section><div class="w two">
-  <div><h2>Groupes et fêtes</h2><p class="lead">Texte d'exemple : anniversaires, repas d'équipe, fêtes de famille. Dites-nous combien vous êtes, on prépare la salle. Terrasse aux beaux jours, salle climatisée l'été.</p>
-  <div class="cta"><a class="btn" href="commander.html?mode=table"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Réserver une table</a><a class="btn clair" href="tel:+33981326197"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>09 81 32 61 97</a></div></div>
-  <img src="../photos/pizzas.jpg" alt="Pizzas servies en salle">
+<section class="sl-tete"><div class="w">
+  <div><h1>La salle<span>au cœur de Troyes</span></h1>
+  <p class="lead">Poutres, pierres et briques apparentes, rue Général Saussier. On y vient à deux, en famille ou à quinze : dites-nous combien vous êtes, on s'occupe de la table.</p>
+  <div class="cta"><a class="btn" href="commander.html?mode=table"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Réserver une table</a><a class="btn clair" href="tel:+33981326197">09 81 32 61 97</a></div></div>
+  <div class="sl-photos"><img class="p1" src="../photos/salle.jpg" alt="La salle de La Piazza, tables dressées sous les poutres"><img class="p2" src="../photos/facade.jpg" alt="La devanture de La Piazza, rue Général Saussier"><span class="tampon" aria-hidden="true">Rue<br>Général<br>Saussier</span></div>
 </div></section>
+<section class="sl-atouts"><div class="w">
+  <h2>Ce qui vous attend</h2>
+  <ul>
+    <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><div><b>Une terrasse</b><span>Aux beaux jours, pour manger dehors en plein centre.</span></div></li>
+    <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M4.9 7l14.2 10M4.9 17l14.2-10"/><path d="m9 3 3 3 3-3M9 21l3-3 3 3"/></svg><div><b>La clim l'été</b><span>La salle reste fraîche, même quand il fait chaud dehors.</span></div></li>
+    <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/></svg><div><b>Les groupes</b><span>Anniversaires, repas d'équipe ou de famille : appelez, on prépare la salle.</span></div></li>
+    <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg><div><b>Le Wi-Fi</b><span>Gratuit pour les clients.</span></div></li>
+    <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="9" r="2"/><circle cx="9.5" cy="5.5" r="2"/><circle cx="14.5" cy="5.5" r="2"/><circle cx="19" cy="9" r="2"/><path d="M12 11c-3 0-6 4-6 7 0 2 2 3 3.5 2.5 1-.3 1.7-.8 2.5-.8s1.5.5 2.5.8C16 21 18 20 18 18c0-3-3-7-6-7Z"/></svg><div><b>Les animaux</b><span>Ils sont les bienvenus.</span></div></li>
+    <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0"/></svg><div><b>À emporter</b><span>Toute la carte se commande en ligne, à récupérer sur place.</span></div></li>
+  </ul>
+</div></section>
+<section class="sl-table"><div class="w">
+  <h2>Sur la table</h2>
+  <figure><img src="../photos/pizzas.jpg" alt="Deux pizzas sur une table" loading="lazy"><figcaption><b>Les pizzas</b>26 recettes, dont les calzones.</figcaption></figure>
+  <figure><img src="../photos/burrata.jpg" alt="L'Italienne : burrata, roquette, tomates cerises et parmesan" loading="lazy"><figcaption><b>L'Italienne</b>Burrata, roquette et tomates cerises.</figcaption></figure>
+  <figure><img src="../photos/dessert.jpg" alt="Une coupe glacée chantilly et groseilles" loading="lazy"><figcaption><b>Les desserts</b>Coupes glacées, tiramisu, profiteroles.</figcaption></figure>
+</div></section>
+<section class="sl-groupes"><div class="w"><div class="carton">
+  <div><h2>Vous venez nombreux ?</h2><p>Pour un groupe, le plus simple est d'appeler : on vous dit ce qui est possible et on vous garde la place.</p></div>
+  <div class="cta"><a class="btn clair" href="commander.html?mode=table"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Réserver</a><a class="btn" href="tel:+33981326197">Appeler</a></div>
+</div></div></section>
 </main>
 <footer class="pied"><div class="w">
   <div class="cols">
@@ -52,5 +73,6 @@
 <script src="reglages.js"></script>
 <script src="panier.js"></script>
 <script src="app.js"></script>
+<script src="salle.js"></script>
 </body>
 </html>

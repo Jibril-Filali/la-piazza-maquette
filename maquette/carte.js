@@ -1,7 +1,7 @@
 (()=>{
 const $=i=>document.getElementById(i), esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const plats=MENU.flatMap(([,l])=>l);
-$('carte').innerHTML=MENU.map(([t,l])=>`<section style="padding:0"><${$('carte').dataset.h||'h2'} class="cat">${esc(t)}</${$('carte').dataset.h||'h2'}>${l.map(p=>`<div class="ligne"><button class="plat" type="button" aria-pressed="false" data-i="${plats.indexOf(p)}"><span class="l">${esc(p[0])}${p[4]?`<i>${esc(p[4])}</i>`:''}</span><em>${esc(p[1])}</em><span class="p">${prix(p[2])}</span></button><button type="button" class="rond-btn" data-ajout="pizza:${esc(p[0])}" aria-label="Ajouter ${esc(p[0])} au panier">${Panier.ICO.plus}</button></div>`).join('')}</section>`).join('');
+$('carte').innerHTML=MENU.map(([t,l])=>`<section style="padding:0"><${$('carte').dataset.h||'h2'} class="cat">${esc(t)}</${$('carte').dataset.h||'h2'}>${l.map(p=>`<div class="ligne"><button class="plat" type="button" aria-pressed="false" data-i="${plats.indexOf(p)}"><span class="l">${esc(p[0])}${p[4]?`<i>${esc(p[4])}</i>`:''}</span><em>${esc(p[1])}</em><span class="p">${prix(p[2])}</span></button><button type="button" class="rond-btn" data-ajout="pizza:${esc(p[0])}" aria-label="Commander ${esc(p[0])}">${Panier.ICO.plus}</button></div>`).join('')}</section>`).join('');
 const btns=[...document.querySelectorAll('.plat')], racine=document.documentElement, fiche=$('fiche');
 const petit=matchMedia('(max-width:900px)'), calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
 

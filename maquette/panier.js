@@ -21,9 +21,9 @@ const combien=cle=>(L.find(x=>x.cle===cle)||{q:0}).q;
 
 /* tiroir : <dialog> gère seul le clavier, Échap et le retour du focus */
 const d=document.createElement('dialog'); d.className='tiroir'; d.setAttribute('aria-labelledby','t-panier');
-d.innerHTML=`<div class="tete"><h2 id="t-panier">Votre panier</h2><button type="button" class="rond-btn" data-fermer aria-label="Fermer le panier">${ICO.croix}</button></div><div class="corps"></div>`;
+d.innerHTML=`<div class="tete"><h2 id="t-panier">Ma commande</h2><button type="button" class="rond-btn" data-fermer aria-label="Fermer ma commande">${ICO.croix}</button></div><div class="corps"></div>`;
 document.body.append(d);
-const note=document.createElement('div'); note.className='note-ajout'; note.innerHTML='<p role="status"></p><button type="button" data-panier>Voir le panier</button>'; document.body.append(note);
+const note=document.createElement('div'); note.className='note-ajout'; note.innerHTML='<p role="status"></p><button type="button" data-panier>Voir ma commande</button>'; document.body.append(note);
 
 const choix=cle=>cle.split('|').slice(1).join(', ');
 function lignes(modif){return `<ul class="lignes">${L.map(({cle,q})=>{const c=cat(cle);return `<li><div class="quoi"><b>${esc(c.nom)}</b>${choix(cle)?`<small>${esc(choix(cle))}</small>`:''}${modif?`<span class="qte"><button type="button" data-moins="${esc(cle)}" aria-label="${q>1?'Enlever un':'Retirer'} ${esc(c.nom)}">${ICO.moins}</button><span aria-label="Quantité">${q}</span><button type="button" data-plus="${esc(cle)}" ${q>=MAX?'disabled':''} aria-label="Ajouter un ${esc(c.nom)}">${ICO.plus}</button></span>`:`<small>Quantité : ${q}</small>`}</div><span class="px">${c.prix==null?euro(null):euro(c.prix*q)}</span></li>`}).join('')}</ul>
@@ -31,10 +31,10 @@ function lignes(modif){return `<ul class="lignes">${L.map(({cle,q})=>{const c=ca
 function peindre(){
   const n=nb();
   document.querySelectorAll('.compte').forEach(e=>{e.textContent=n;e.hidden=!n});
-  document.querySelectorAll('[data-panier][aria-label]').forEach(e=>e.setAttribute('aria-label',n?`Panier, ${n} article${n>1?'s':''}`:'Panier, vide'));
+  document.querySelectorAll('[data-panier][aria-label]').forEach(e=>e.setAttribute('aria-label',n?`Ma commande, ${n} article${n>1?'s':''}`:'Ma commande, vide'));
   const actif=document.activeElement, garde=d.contains(actif)&&['plus','moins'].map(k=>actif.dataset[k]&&[k,actif.dataset[k]]).find(Boolean);
-  d.querySelector('.corps').innerHTML=n?lignes(true)+`<div class="fin-panier"><a class="btn" href="commander.html">Choisir le retrait</a><button type="button" class="lien" data-vider>Vider le panier</button></div>`
-    :`<div class="vide">${ICO.sac}<p>Votre panier est vide.</p><a class="btn" href="carte.html" data-fermer>Voir la carte</a></div>`;
+  d.querySelector('.corps').innerHTML=n?lignes(true)+`<div class="fin-panier"><a class="btn" href="commander.html">Choisir le retrait</a><button type="button" class="lien" data-vider>Vider ma commande</button></div>`
+    :`<div class="vide">${ICO.sac}<p>Votre commande est vide.</p><a class="btn" href="carte.html" data-fermer>Voir la carte</a></div>`;
   if(REGLAGES.livraison&&n) d.querySelector('.fin-panier .btn').textContent='Choisir retrait ou livraison';
   if(garde){const b=[...d.querySelectorAll('button')].find(x=>x.dataset[garde[0]]===garde[1]&&!x.disabled);(b||d.querySelector('[data-fermer]')).focus()}
   else if(d.open&&!d.contains(document.activeElement)) d.querySelector('[data-fermer]').focus();
@@ -42,7 +42,7 @@ function peindre(){
 let min;
 function ajouter(cle){
   if(!cat(cle)||combien(cle)>=MAX) return; quantite(cle,combien(cle)+1);
-  note.querySelector('p').textContent=`${cat(cle).nom} : ajouté au panier (${combien(cle)})`; note.classList.add('vue'); clearTimeout(min); min=setTimeout(()=>note.classList.remove('vue'),4500);
+  note.querySelector('p').textContent=`${cat(cle).nom} : ajouté à votre commande (${combien(cle)})`; note.classList.add('vue'); clearTimeout(min); min=setTimeout(()=>note.classList.remove('vue'),4500);
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,a'); if(e.target===d) return d.close(); if(!t) return; const s=t.dataset;
@@ -57,11 +57,11 @@ document.addEventListener('click',e=>{
 /* formules et rayons de la carte, là où la page les demande */
 const zf=document.getElementById('formules');
 if(zf){
-  zf.innerHTML=FORMULES.map(f=>`<form class="formule ${f.id}" data-formule="${f.id}"><h3>Menu ${f.nom}</h3><p class="prix-f">${prix(f.prix)}</p><p class="quand"><b>${f.quand}</b><br>${f.compo}</p>${f.choix.map(([n,o],i)=>`<label for="${f.id}${i}">${n}</label><select id="${f.id}${i}">${o.map(x=>`<option>${esc(x)}</option>`).join('')}</select>`).join('')}<button class="btn" type="submit">Ajouter au panier</button></form>`).join('');
+  zf.innerHTML=FORMULES.map(f=>`<form class="formule ${f.id}" data-formule="${f.id}"><h3>Menu ${f.nom}</h3><p class="prix-f">${prix(f.prix)}</p><p class="quand"><b>${f.quand}</b><br>${f.compo}</p>${f.choix.map(([n,o],i)=>`<label for="${f.id}${i}">${n}</label><select id="${f.id}${i}">${o.map(x=>`<option>${esc(x)}</option>`).join('')}</select>`).join('')}<button class="btn" type="submit">Je commande</button></form>`).join('');
   zf.addEventListener('submit',e=>{e.preventDefault();ajouter('formule:'+e.target.dataset.formule+'|'+[...e.target.querySelectorAll('select')].map(s=>s.value).join('|'))});
 }
 document.querySelectorAll('[data-rayons]').forEach(z=>{const voulu=z.dataset.rayons.split(' ');
-  z.innerHTML=RAYONS.filter(r=>voulu.includes(r[0])).map(([id,t,enLigne,n,l])=>`<section class="rayon" id="${id}" aria-labelledby="t-${id}"><h3 id="t-${id}">${t}</h3>${n?`<p class="petit">${n}</p>`:''}<ul>${l.map(([nom,desc,p])=>`<li><div><b>${esc(nom)}</b>${desc?`<small>${esc(desc)}</small>`:''}</div><span class="px${p==null?' inconnu':''}">${euro(p)}</span>${enLigne?`<button type="button" class="rond-btn" data-ajout="${esc(id+':'+nom)}" aria-label="Ajouter ${esc(nom)} au panier">${ICO.plus}</button>`:''}</li>`).join('')}</ul></section>`).join('')});
+  z.innerHTML=RAYONS.filter(r=>voulu.includes(r[0])).map(([id,t,enLigne,n,l])=>`<section class="rayon" id="${id}" aria-labelledby="t-${id}"><h3 id="t-${id}">${t}</h3>${n?`<p class="petit">${n}</p>`:''}<ul>${l.map(([nom,desc,p])=>`<li><div><b>${esc(nom)}</b>${desc?`<small>${esc(desc)}</small>`:''}</div><span class="px${p==null?' inconnu':''}">${euro(p)}</span>${enLigne?`<button type="button" class="rond-btn" data-ajout="${esc(id+':'+nom)}" aria-label="Commander ${esc(nom)}">${ICO.plus}</button>`:''}</li>`).join('')}</ul></section>`).join('')});
 
 window.Panier={nb,total,lignes,ICO,items:()=>L.map(({cle,q})=>({n:cat(cle).nom,c:choix(cle),q,p:cat(cle).prix})),midi:()=>L.some(x=>cat(x.cle).midi),vider(){L=[];change()},suivre(f){ecoute.push(f)}};
 peindre();

@@ -18,11 +18,11 @@
 <header class="entete"><div class="in">
   <button class="ouvrir" id="ouvrir" type="button" aria-expanded="false" aria-controls="menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
   <nav class="menu" id="menu" aria-label="Menu principal"><a href="carte.html">La carte</a><a href="salle.html">La salle</a><a href="infos.html">Horaires et accès</a><a class="resa-menu" href="commander.html?mode=table">Réserver une table</a><a class="tel-menu" href="tel:+33981326197"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>09 81 32 61 97</a></nav>
-  <div class="enseigne"><img class="feuille-b g" src="../photos/basilic-2.webp" alt="" width="179" height="261"><img class="feuille-b d" src="../photos/basilic-1.webp" alt="" width="402" height="219"><a class="logo" href="index.html" aria-label="La Piazza, accueil"><img src="../logo/logo-entete-creme.svg" alt="" width="153" height="112"></a></div>
+  <div class="enseigne"><a class="logo" href="index.html" aria-label="La Piazza, accueil"><img src="../logo/logo-entete-creme.svg" alt="" width="153" height="112"></a></div>
   <div class="actions-t">
     <a class="appel" href="tel:+33981326197" aria-label="Appeler le 09 81 32 61 97"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/></svg><span>09 81 32 61 97</span></a>
     <a class="resa" href="commander.html?mode=table">Réserver</a>
-    <button class="btn" type="button" data-panier aria-label="Panier, vide"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0"/></svg><span class="panier-mot">Panier</span><span class="compte" hidden>0</span></button>
+    <button class="btn" type="button" data-panier aria-label="Ma commande, vide"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0"/></svg><span class="panier-mot">Ma commande</span><span class="compte" hidden>0</span></button>
   </div>
 </div></header>
 <main id="main">
@@ -36,7 +36,7 @@
       <label class="mode" data-mode="table"><input type="radio" name="mode" value="table"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><b>Réserver une table</b><small>Vous mangez au restaurant.</small></label>
     </div></fieldset>
     <p class="petit" id="pas-livraison">La Piazza ne livre pas pour le moment.</p>
-    <div id="rien" class="vide" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0"/></svg><p>Votre panier est vide.</p><a class="btn" href="carte.html">Voir la carte</a></div>
+    <div id="rien" class="vide" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0"/></svg><p>Votre commande est vide.</p><a class="btn" href="carte.html">Voir la carte</a></div>
     <div id="champs">
       <fieldset class="bloc"><legend id="t-quand">Votre retrait</legend>
         <p class="avis" id="presto" hidden>Le menu Presto est servi le midi, du mardi au vendredi. Seuls ces créneaux sont proposés.</p>
@@ -53,7 +53,7 @@
       <p class="petit">Ceci est une maquette. Rien n'est envoyé au restaurant et aucun paiement n'est pris.</p>
     </div>
   </div>
-  <aside class="recap" id="recap" aria-labelledby="t-recap"><h2 id="t-recap">Votre commande</h2><div id="r-lignes"></div><p class="petit" id="r-frais">Les frais de livraison s'ajouteront ici.</p><button type="button" class="btn clair" data-panier>Modifier le panier</button></aside>
+  <aside class="recap" id="recap" aria-labelledby="t-recap"><h2 id="t-recap">Votre commande</h2><div id="r-lignes"></div><p class="petit" id="r-frais">Les frais de livraison s'ajouteront ici.</p><button type="button" class="btn clair" data-panier>Modifier ma commande</button></aside>
 </form>
 <div id="ok" class="ok" hidden><h2 id="ok-titre" tabindex="-1"></h2><p class="avis">Ceci est une maquette : rien n'a été envoyé au restaurant.</p><div id="ok-detail"></div><div class="cta" style="margin-top:24px"><a class="btn" href="index.html">Retour à l'accueil</a></div></div>
 </div></section>
