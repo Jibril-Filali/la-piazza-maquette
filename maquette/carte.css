@@ -72,7 +72,7 @@
 .pz-fiche[hidden]{display:none}
 .pz-fiche svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .pzf-fond{position:absolute;left:0;top:50%;width:54%;margin:0;translate:0 -50%;text-align:center;white-space:nowrap;pointer-events:none;
-  font:400 12vw/.85 var(--affiche);text-transform:uppercase;color:transparent;-webkit-text-stroke:1.5px rgba(235,207,168,.22);opacity:var(--voile)}
+  font:400 12vw/.85 var(--affiche);text-transform:uppercase;color:var(--sable);opacity:var(--voile);text-shadow:0 10px 40px rgba(60,8,8,.35)}
 .pzf-fermer,.pzf-nav button{z-index:82;display:flex;align-items:center;gap:8px;border:1px solid rgba(235,207,168,.4);border-radius:999px;background:rgba(43,10,8,.35);backdrop-filter:blur(8px);color:var(--sable);cursor:pointer;min-height:44px}
 .pzf-fermer{position:absolute;left:clamp(20px,3vw,48px);top:clamp(20px,3.5vh,40px);padding:10px 18px 10px 12px;font:700 13px/1 var(--texte);letter-spacing:.12em;text-transform:uppercase}
 .pzf-fermer:hover,.pzf-nav button:hover{background:rgba(235,207,168,.16);border-color:var(--sable)}
