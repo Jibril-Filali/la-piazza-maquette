@@ -129,21 +129,37 @@ const rivetGeo=new T.CylinderGeometry(.026,.03,.016,24); rivetGeo.translate(0,1.
 const decoupeGeo=(()=>{const pts=[];for(let k=0;k<64;k++){const a=k/64*TAU, rr=.09+.035*Math.cos(a);pts.push(new T.Vector3(Math.sin(a)*rr*1.15,1.171,.2+Math.cos(a)*rr*.8))}
   return new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),96,.0045,6,true)})();
 
-/* gouttes de condensation (carte de relief partagée par toutes les canettes) */
+/* condensation (partagée par toutes les canettes) : une carte de relief pour les gouttes et les coulures,
+   et une carte de rugosité du vernis : voile givré mat, gouttes et coulures bien lisses */
 function gouttes(){
   const w=1024,h=1024,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
   const img=x.createImageData(w,h),d=img.data;for(let i=0;i<d.length;i+=4){d[i]=128;d[i+1]=128;d[i+2]=255;d[i+3]=255}
+  const cr=document.createElement('canvas');cr.width=cr.height=512;const xr=cr.getContext('2d'),ir=xr.createImageData(512,512),dr=ir.data;
   let graine=7; const hasard=()=>(graine=(graine*16807)%2147483647)/2147483647;
-  for(let n=0;n<900;n++){
-    const r=1.5+Math.pow(hasard(),2.2)*7, cx=hasard()*w, cy=hasard()*h, ry=r*(1.05+hasard()*.35);
-    for(let yy=Math.floor(cy-ry);yy<=cy+ry;yy++)for(let xx=Math.floor(cx-r);xx<=cx+r;xx++){
+  for(let i=0;i<dr.length;i+=4){const v=36+hasard()*18;dr[i]=dr[i+1]=dr[i+2]=v;dr[i+3]=255}
+  const lisse=(px,py)=>{const q=((py>>1)%512*512+(px>>1)%512)*4;dr[q]=dr[q+1]=dr[q+2]=12};
+  const goutte=(cx,cy,r,ry)=>{for(let yy=Math.floor(cy-ry);yy<=cy+ry;yy++)for(let xx=Math.floor(cx-r);xx<=cx+r;xx++){
       const dx=(xx-cx)/r, dy=(yy-cy)/ry, q=dx*dx+dy*dy; if(q>=1) continue;
       const px=((xx%w)+w)%w, py=((yy%h)+h)%h, k=(py*w+px)*4, nz=Math.sqrt(1-q);
-      d[k]=128+dx*110; d[k+1]=128-dy*110; d[k+2]=128+nz*127;
-    }
-  }
-  x.putImageData(img,0,0); const t=new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; t.repeat.set(3,2); return t;
+      d[k]=128+dx*110; d[k+1]=128-dy*110; d[k+2]=128+nz*127; lisse(px,py);
+    }};
+  for(let n=0;n<900;n++){const r=1.5+Math.pow(hasard(),2.2)*7;goutte(hasard()*w,hasard()*h,r,r*(1.05+hasard()*.35))}
+  // coulures : une goutte lourde qui a glissé en laissant une trace lisse derrière elle
+  for(let n=0;n<26;n++){const cx=hasard()*w,y0=hasard()*h,l=60+hasard()*220,r=4+hasard()*4;
+    for(let t=0;t<l;t++){const yy=y0+t,xx=cx+Math.sin(t*.05+n)*2.5,e=Math.max(1,r*.45*(.6+.4*t/l));
+      for(let u=-e;u<=e;u++){const px=((Math.round(xx+u)%w)+w)%w,py=((Math.round(yy)%h)+h)%h,k=(py*w+px)*4;d[k]=128+u/e*60;d[k+2]=240;lisse(px,py)}}
+    goutte(cx,y0+l+r*.6,r,r*1.35)}
+  x.putImageData(img,0,0); xr.putImageData(ir,0,0);
+  const t=new T.CanvasTexture(c); t.wrapS=t.wrapT=T.RepeatWrapping; t.repeat.set(3,2);
+  const tr=new T.CanvasTexture(cr); tr.wrapS=tr.wrapT=T.RepeatWrapping; tr.repeat.set(3,2);
+  return {relief:t,givre:tr};
 }
+
+/* les cercles concentriques embossés du couvercle (carte de relief le long du profil) */
+const couvercleRelief=(()=>{const c=document.createElement('canvas');c.width=4;c.height=512;const x=c.getContext('2d'),im=x.createImageData(4,512);
+  for(let y=0;y<512;y++){const v=128+Math.sin(y*.9)*38*(y>330?1:.35);for(let i=0;i<4;i++){const k=(y*4+i)*4;im.data[k]=128;im.data[k+1]=v;im.data[k+2]=250;im.data[k+3]=255}}
+  x.putImageData(im,0,0);return new T.CanvasTexture(c)})();
+const aluCouvercle=new T.MeshPhysicalMaterial({color:0xd0d3d8,metalness:1,roughness:.3,clearcoat:.3,clearcoatRoughness:.25,normalMap:couvercleRelief,normalScale:new T.Vector2(.5,.5)});
 
 /* Étiquette : dessinée deux fois avec les mêmes formes, une fois en couleurs, une fois en
    « matières » (vert = rugosité, bleu = métal) pour que l'encre, le blanc et l'alu nu ne brillent pas pareil.
@@ -171,8 +187,11 @@ function etiquette(b){
       if(o.relief){x.fillStyle=o.relief[0];for(let i=o.relief[1];i>0;i-=2)x.fillText(txt,0,i*k);if(o.contour){x.lineWidth=(o.ep||14)*k;x.strokeStyle=o.contour;x.strokeText(txt,0,o.relief[1]*k)}}
       if(o.contour){x.lineWidth=(o.ep||14)*k;x.strokeStyle=o.contour;x.strokeText(txt,0,0)}
       x.fillStyle=st;if(o.gras){x.lineWidth=o.gras*k;x.strokeStyle=st;x.strokeText(txt,0,0)}x.fillText(txt,0,0);x.restore()};
+    // bulles imprimées : un disque à peine plus clair et un reflet en croissant, comme sur les vraies canettes
     const bulles=(n,st,y0,y1,rmin,rmax,trait)=>{for(let i=0;i<n;i++){const r=(rmin+h()*(rmax-rmin))*k,cx=h()*W,cy=y0*H+h()*(y1-y0)*H;
-      if(trait){x.strokeStyle=st;x.lineWidth=Math.max(1.5,r*.18);x.beginPath();x.arc(cx,cy,r,0,TAU);x.stroke()}else rond(st,cx,cy,r)}};
+      if(!trait){rond(st,cx,cy,r);continue}
+      x.save();x.globalAlpha=mode==='c'?.22:1;rond(mode==='c'?st:mr('fond'),cx,cy,r);x.globalAlpha=mode==='c'?.75:1;
+      x.strokeStyle=mode==='c'?st:mr('blanc');x.lineWidth=Math.max(1.2,r*.16);x.beginPath();x.arc(cx,cy,r*.78,Math.PI*1.05,Math.PI*1.55);x.stroke();x.restore()}};
     const BLANC=P('blanc','#ffffff'), ALU=P('alu','#d7d9dd');
     const H1="800 # 'Hanken Grotesk',sans-serif", ANT="400 # 'Anton',sans-serif", SERIF="italic 700 # Georgia,'Times New Roman',serif";
 
@@ -218,7 +237,7 @@ function etiquette(b){
     },
     sprite(){ // vert franc, logo vertical, symbole citron-citron vert
       rect(degrade('fond',0,0,W,0,[[0,'#006b33'],[.5,'#00a94f'],[1,'#006b33']]),0,0,W,H);
-      bulles(90,P('alu','#d7f5e2'),.08,.95,6,30,true);
+      bulles(90,'#e9fff1',.08,.95,6,30,true);
       x.save();x.translate(F,H*.5);x.rotate(-Math.PI/2);
       texte('Sprite',0,0,330,"italic 800 # 'Hanken Grotesk',sans-serif",BLANC,{contour:P('encre','#0b4d2b'),ep:30,penche:-.15,max:1100,relief:[P('encre','#0b4d2b'),18]});
       x.restore();
@@ -230,10 +249,11 @@ function etiquette(b){
     },
     sevenup(){ // vert lumineux, 7UP blanc avec son point rouge, bulles
       rect(radial('fond',F,H*.45,W*.5,[[0,'#5ccf6b'],[.55,'#13a14a'],[1,'#00703a']]),0,0,W,H);
-      bulles(130,P('alu','#e6ffe9'),.05,.95,4,22,true);
-      texte('7',F-170*k,H*.47,520,ANT,BLANC,{relief:[P('encre','#00582c'),22]});
-      rond(P('encre','#e4002b'),F+40*k,H*.52,70*k);
-      texte('UP',F+150*k,H*.42,330,ANT,BLANC,{relief:[P('encre','#00582c'),18],align:'left'});
+      bulles(130,'#efffef',.05,.95,4,22,true);
+      // le logo en un seul bloc serré : grand 7, UP à sa droite, le point rouge entre les deux
+      texte('7',F-110*k,H*.46,500,ANT,BLANC,{relief:[P('encre','#00582c'),22]});
+      texte('UP',F+10*k,H*.4,300,ANT,BLANC,{relief:[P('encre','#00582c'),18],align:'left'});
+      rond(P('encre','#e4002b'),F+20*k,H*.6,58*k);
       texte('SAVEUR CITRON',F,H*.78,48,H1,BLANC,{espace:12});
     },
     lipton(){ // jaune en haut, pêche en bas, pastille rouge Lipton, ICE TEA vert
@@ -287,17 +307,21 @@ function etiquette(b){
     }
     })[b.id]();
 
-    // alu nu en haut (épaule et col) et en bas, avec deux filets
-    rect(ALU,0,0,W,H*.058);rect(ALU,0,H*.972,W,H*.03);rect(ALU,0,H*.085,W,4*k);rect(ALU,0,H*.935,W,4*k);
+    // l'encre monte sur l'épaule et le col (un peu plus sombre là où le métal est étiré) ; seul le bord du bas reste en alu nu
+    if(mode==='c'){const o=x.createLinearGradient(0,0,0,H*.1);o.addColorStop(0,'rgba(0,0,0,.28)');o.addColorStop(1,'rgba(0,0,0,0)');rect(o,0,0,W,H*.1)}
+    rect(ALU,0,H*.985,W,H*.02);
     const ink=P('blanc','#ffffff'), sombre=b.clair?P('encre','#1a1a1a'):ink;
     texte(b.cl,F,H*.89,46,H1,sombre);
-    // le dos : mentions, tableau et code-barres
-    const dx=W*.92, bw=150*k;
-    rect(P('blanc','#ffffff'),dx-bw/2,H*.2,bw,H*.36);
-    x.fillStyle=P('encre','#1a1210');for(let i=0;i<9;i++)x.fillRect(dx-bw/2+14*k,H*.22+i*H*.035,bw-28*k,2*k);
-    rect(P('blanc','#ffffff'),dx-bw/2,H*.6,bw,H*.2);
-    let g2=11;x.fillStyle=P('encre','#1a1210');for(let xx=dx-bw/2+12*k;xx<dx+bw/2-12*k;){const e=(1+(g2=(g2*7+3)%11)%4)*2.2*k;x.fillRect(xx,H*.62,e,H*.14);xx+=e+(1+g2%3)*2.4*k}
-    texte('À servir bien frais · Canette recyclable',W*.83,H*.5,24,"400 # 'Hanken Grotesk',sans-serif",sombre,{ang:-Math.PI/2,espace:1});
+    // le dos : mentions en petit texte imprimé, tableau sans fond, code-barres dans son cadre blanc, logo de tri
+    const dx=W*.9, bw=190*k;
+    texte('INGRÉDIENTS',dx,H*.17,20,H1,sombre,{espace:3});
+    x.fillStyle=sombre;for(let i=0;i<7;i++){const l=bw*(.7+.3*((i*37)%10)/10);x.fillRect(dx-bw/2,H*.2+i*H*.022,l,3*k)}
+    x.strokeStyle=sombre;x.lineWidth=2*k;x.strokeRect(dx-bw/2,H*.38,bw,H*.16);
+    for(let i=1;i<6;i++){x.fillRect(dx-bw/2,H*.38+i*H*.16/6,bw,1.5*k);x.fillRect(dx-bw/2+8*k,H*.38+(i-.55)*H*.16/6,bw*.45,2.5*k);x.fillRect(dx+bw*.25,H*.38+(i-.55)*H*.16/6,bw*.2,2.5*k)}
+    rect(P('blanc','#ffffff'),dx-bw*.38,H*.6,bw*.76,H*.14);
+    let g2=11;x.fillStyle=P('encre','#1a1210');for(let xx=dx-bw*.38+10*k;xx<dx+bw*.38-10*k;){const e=(1+(g2=(g2*7+3)%11)%4)*1.8*k;x.fillRect(xx,H*.615,e,H*.1);xx+=e+(1+g2%3)*2*k}
+    x.save();x.translate(dx,H*.81);x.strokeStyle=sombre;x.lineWidth=4*k;for(let a=0;a<3;a++){x.rotate(TAU/3);x.beginPath();x.moveTo(-18*k,-14*k);x.lineTo(18*k,-14*k);x.lineTo(10*k,-22*k);x.stroke()}x.restore();
+    texte('À servir bien frais · Canette recyclable',W*.8,H*.5,24,"400 # 'Hanken Grotesk',sans-serif",sombre,{ang:-Math.PI/2,espace:1});
     const t=new T.CanvasTexture(c);if(mode==='c')t.encoding=T.sRGBEncoding;t.anisotropy=R.capabilities.getMaxAnisotropy();return t;
   };
   const W=petit()?1024:1536;
@@ -310,8 +334,8 @@ let nappeGouttes=null;
 function canette(p,etq){
   const g=new T.Group();
   const mat=new T.MeshPhysicalMaterial({map:etq.c,metalnessMap:etq.m,roughnessMap:etq.m,metalness:1,roughness:1,
-    clearcoat:1,clearcoatRoughness:.1,clearcoatNormalMap:nappeGouttes,clearcoatNormalScale:new T.Vector2(.22,.22)});
-  g.add(new T.Mesh(corpsGeo,mat),new T.Mesh(fondGeo,aluMat),new T.Mesh(hautGeo,alu));
+    clearcoat:1,clearcoatRoughness:1,clearcoatRoughnessMap:nappeGouttes.givre,clearcoatNormalMap:nappeGouttes.relief,clearcoatNormalScale:new T.Vector2(.26,.26)});
+  g.add(new T.Mesh(corpsGeo,mat),new T.Mesh(fondGeo,aluMat),new T.Mesh(hautGeo,aluCouvercle));
   const a=new T.Mesh(anneauGeo,alu);a.rotation.y=.35;g.add(a,new T.Mesh(rivetGeo,alu),new T.Mesh(decoupeGeo,aluMat));
   if(p.forme) g.scale.set(p.forme[0],p.forme[1],p.forme[0]);
   const pivot=new T.Group(); pivot.add(g); cadre.add(pivot);
@@ -461,7 +485,7 @@ function cible(){
 let retour=null, pousse=false;
 function ouvrir(j){
   if(fx.ouvert) return; const u=boites[j].userData;
-  retour=document.activeElement; fx.ouvert=true; fx.j=j; u.spin=u.g.rotation.y;
+  retour=document.activeElement; fx.ouvert=true; fx.j=j; u.spin=u.g.rotation.y; u.face=Math.round(u.spin/TAU)*TAU;
   // la scène se cale en haut de l'écran (hors de la zone épinglée, la boisson montrée ne change pas)
   if(st){const y=Math.min(Math.max(scrollY,st.start),st.end);if(Math.abs(y-scrollY)>1)scrollTo(0,y)}
   else{const top=zone.getBoundingClientRect().top;if(Math.abs(top)>1)scrollTo(0,scrollY+top)}
@@ -481,7 +505,7 @@ function fermer(parHistorique){
   if(retour&&retour.focus) retour.focus({preventScroll:true});
 }
 function voisin(d){
-  tourner(d); const j=mod(Math.round(vise),N), u=boites[j].userData; u.spin=u.g.rotation.y; fx.j=j; remplir(j); apparaitre(true); panneau.scrollTop=0;
+  tourner(d); const j=mod(Math.round(vise),N), u=boites[j].userData; u.spin=u.g.rotation.y; u.face=Math.round(u.spin/TAU)*TAU; fx.j=j; remplir(j); apparaitre(true); panneau.scrollTop=0;
   history.replaceState({b3:BOISSONS[j].id},'','#boisson-'+BOISSONS[j].id);
 }
 addEventListener('popstate',()=>{if(fx.ouvert)fermer(true)});
@@ -502,7 +526,7 @@ fiche.addEventListener('touchmove',e=>{if(!e.target.closest('.b3f-panneau'))e.pr
 {let x=null;
  fiche.addEventListener('pointerdown',e=>{if(e.target.closest('button,.b3f-contenu,.b3f-barre'))return;x=e.clientX;fx.glisse=true;fiche.setPointerCapture(e.pointerId)});
  fiche.addEventListener('pointermove',e=>{if(x==null)return;const u=boites[fx.j].userData;u.spin+=(e.clientX-x)*.012;x=e.clientX});
- const fin=()=>{x=null;fx.glisse=false};fiche.addEventListener('pointerup',fin);fiche.addEventListener('pointercancel',fin);}
+ const fin=()=>{if(x!=null&&fx.j>=0){const u=boites[fx.j].userData;u.face=u.spin}x=null;fx.glisse=false};fiche.addEventListener('pointerup',fin);fiche.addEventListener('pointercancel',fin);}
 // un clic sur une canette : celle du milieu ouvre sa fiche, une autre vient au milieu
 $('.b3-vue').addEventListener('click',e=>{
   if(e.target.closest('button')||fx.ouvert||!pret) return;
@@ -541,7 +565,7 @@ function image(t){
   souris.x+=(souris.vx-souris.x)*.05; souris.y+=(souris.vy-souris.y)*.05;
   // avancée de la fiche (aller et retour à vitesse constante, la courbe est appliquée au placement)
   const vit=calme?99:1/.95;
-  boites.forEach((b,j)=>{const u=b.userData,c=fx.ouvert&&j===fx.j?1:0;u.fl=Math.max(0,Math.min(1,(u.fl||0)+(c?1:-1)*dt*vit));if(c&&!fx.glisse)u.spin+=dt*.35});
+  boites.forEach((b,j)=>{const u=b.userData,c=fx.ouvert&&j===fx.j?1:0;u.fl=Math.max(0,Math.min(1,(u.fl||0)+(c?1:-1)*dt*vit));if(c&&!fx.glisse&&!calme)u.spin+=((u.face??u.spin)+Math.sin(t*.0006)*.55-u.spin)*(1-Math.exp(-dt*1.6))});
   fx.aw=Math.max(0,Math.min(1,fx.aw+(fx.ouvert?1:-1)*dt*vit*1.1));
   if(fx.aw>0) cible();
   cadre.rotation.y=souris.x*.07*(1-fx.aw); cadre.rotation.x=souris.y*.04*(1-fx.aw);
