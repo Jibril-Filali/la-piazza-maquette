@@ -396,34 +396,44 @@ if(!calme&&window.gsap){
 const fr=(n,d=1)=>Number(n||0).toLocaleString('fr-FR',{maximumFractionDigits:d});
 const ccl=p=>parseFloat(p.cl);
 const fond=document.createElement('p');fond.className='b3-fond-nom';fond.setAttribute('aria-hidden','true');$('.b3-scene').prepend(fond);
+// le décor de la fiche (mise en page de Noah) : fond brun et grand rond sable derrière la canette
+const decor=document.createElement('div');decor.className='b3-decor';decor.setAttribute('aria-hidden','true');decor.innerHTML='<i></i>';$('.b3-scene').prepend(decor);
 const voirBtn=document.createElement('button');voirBtn.type='button';voirBtn.className='b3-voir';voirBtn.textContent='La fiche';btn.after(voirBtn);
 const fiche=document.createElement('div');fiche.className='b3-fiche';fiche.hidden=true;fiche.setAttribute('role','dialog');fiche.setAttribute('aria-modal','true');fiche.setAttribute('aria-labelledby','b3f-titre');
 fiche.innerHTML=`<button class="b3f-fermer" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>Toutes les boissons</button>
   <div class="b3f-nav"><button type="button" class="b3f-prec" aria-label="Boisson précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg><span></span></button><button type="button" class="b3f-suiv" aria-label="Boisson suivante"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
-  <p class="b3f-tourner" aria-hidden="true">Faites glisser pour tourner la canette</p>
-  <article class="b3f-panneau" tabindex="-1"><div class="b3f-contenu"></div></article>`;
+  <div class="b3f-cote"><article class="b3f-panneau" tabindex="-1"><div class="b3f-espace" aria-hidden="true"></div><div class="b3f-contenu"></div></article>
+  <div class="b3f-barre"><span class="b3f-prix">Prix à confirmer</span><button class="b3f-commande" type="button">Je commande</button></div></div>`;
 document.body.append(fiche);
-const panneau=fiche.querySelector('.b3f-panneau'),contenu=fiche.querySelector('.b3f-contenu');
+const panneau=fiche.querySelector('.b3f-panneau'),contenu=fiche.querySelector('.b3f-contenu'),cote=fiche.querySelector('.b3f-cote');
+// le grand nom remplit la largeur de la partie gauche (en haut sur téléphone), plus petit s'il est long
+function ajusterNom(){
+  const tel=innerWidth<700, large=tel?innerWidth*.92:(innerWidth-cote.offsetWidth)*.86, max=tel?84:Math.min(150,innerHeight*.155);
+  fond.style.fontSize='100px'; const w=fond.firstChild?fond.firstChild.offsetWidth||1:1; fond.style.fontSize=Math.min(max,100*large/w).toFixed(1)+'px';
+}
+addEventListener('resize',()=>{if(fx.ouvert)ajusterNom()});
+// sur téléphone, le panneau qui remonte couvre la canette : les flèches s'effacent
+panneau.addEventListener('scroll',()=>fiche.classList.toggle('b3f-deplie',innerWidth<700&&panneau.scrollTop>fiche.querySelector('.b3f-espace').offsetHeight*.45),{passive:true});
 function remplir(i){
   const p=BOISSONS[i],f=INFOS[p.id]||{},cl=ccl(p),parCan=f.suc*cl/10,cubes=Math.round(parCan/5);
   const edul=/édulcorant/.test(f.ingr||''),reperes=[f.gaz?'Gazeuse':'Plate',f.the?'Au thé':'',f.jus||'',f.caf?'Avec caféine':'',edul?'Avec édulcorants':'Sans édulcorant'].filter(Boolean);
-  const ligne=(n,v,u='g',sous)=>`<tr${sous?' class="sous"':''}><th scope="row">${n}</th><td>${v==null?'0':fr(v,2)} ${u}</td></tr>`;
   contenu.style.setProperty('--c',p.lueur);fiche.style.setProperty('--c',p.lueur);
+  const can=v=>v*cl/10, fc=v=>fr(v,v<1?2:v<10?1:0);
+  const ligne=(n,v,sous)=>`<tr${sous?' class="sous"':''}><th scope="row">${n}</th><td>${fr(v||0,2)} g</td><td>${fc(can(v||0))} g</td></tr>`;
   contenu.innerHTML=`<p class="b3f-sur">Boisson fraîche · canette ${p.cl}</p>
-    <h2 class="b3f-nom" id="b3f-titre">${p.nom}</h2><p class="b3f-type">${p.type}</p>
+    <div class="b3f-titre"><h2 class="b3f-nom" id="b3f-titre">${p.nom}</h2><p class="b3f-type">${p.type}</p></div>
     <ul class="b3f-reperes">${reperes.map(r=>`<li>${r}</li>`).join('')}</ul>
-    <section class="b3f-sucre" aria-label="Sucres"><p class="b3f-gros"><b>${fr(f.suc)}</b><span>g de sucres<br>pour 100 ml</span></p>
-      <p class="b3f-can">La canette de ${p.cl} en contient <b>${fr(parCan,0)} g</b>, soit environ <b>${cubes} morceau${cubes>1?'x':''} de sucre</b>.</p>
-      <div class="b3f-cubes" aria-hidden="true">${'<i></i>'.repeat(cubes)}</div></section>
-    <section class="b3f-bloc"><h3>Valeurs nutritionnelles <small>pour 100 ml</small></h3>
-      <table><tbody>${ligne('Énergie',null).replace('0 g',`${f.kj} kJ · ${f.kcal} kcal`)}${ligne('Matières grasses',f.mg)}${ligne('dont acides gras saturés',0,'g',1)}${ligne('Glucides',f.glu)}${ligne('dont sucres',f.suc,'g',1)}${ligne('Protéines',f.pro)}${ligne('Sel',f.sel)}</tbody></table>
+    <section class="b3f-sucre" aria-label="Sucres"><div class="b3f-gros"><b>${fr(parCan,0)}<small> g</small></b><p><strong>de sucres dans la canette</strong><span>soit ${fr(f.suc)} g pour 100 ml</span></p></div>
+      <div class="b3f-cubes"><span aria-hidden="true">${'<i></i>'.repeat(cubes)}</span><em><span class="b3f-long">environ</span><span class="b3f-court" aria-hidden="true">≈</span> ${cubes} morceau${cubes>1?'x':''}</em></div></section>
+    <section class="b3f-bloc"><table><thead><tr><th scope="col"><h3>Valeurs nutritionnelles</h3></th><th scope="col">100 ml</th><th scope="col">${p.cl}</th></tr></thead>
+      <tbody><tr><th scope="row">Énergie</th><td>${f.kcal} kcal</td><td>${fr(can(f.kcal),0)} kcal</td></tr>${ligne('Matières grasses',f.mg)}${ligne('dont acides gras saturés',0,1)}${ligne('Glucides',f.glu)}${ligne('dont sucres',f.suc,1)}${ligne('Protéines',f.pro)}${ligne('Sel',f.sel)}</tbody></table>
       ${f.caf?`<p class="b3f-caf">Caféine : ${f.caf}</p>`:''}</section>
     <section class="b3f-bloc"><h3>Ingrédients</h3><p>${f.ingr||'À compléter.'}</p></section>
-    <section class="b3f-bloc"><h3>Allergènes</h3><p class="b3f-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Aucun des 14 allergènes majeurs</p></section>
+    <p class="b3f-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Aucun des 14 allergènes majeurs</p>
     ${f.alerte?`<p class="b3f-alerte">${f.alerte}</p>`:''}
-    <div class="b3f-agir"><button class="b3f-commande" type="button" data-ajout="boissons:${p.nom}">Je commande</button><span>Prix à confirmer</span></div>
-    <p class="b3f-source">Valeurs relevées sur les fiches techniques des marques, version vendue en France. À vérifier sur les canettes livrées au restaurant.</p>`;
-  fond.textContent=p.nom; fond.style.fontSize=`min(13vw,${(84/p.nom.length).toFixed(2)}vw)`;
+    <p class="b3f-source">Valeurs relevées sur les fiches techniques des marques, à vérifier sur les canettes livrées.</p>`;
+  fiche.querySelector('.b3f-commande').dataset.ajout='boissons:'+p.nom;
+  fond.innerHTML=`<span>${p.nom}</span>`; ajusterNom();
   const nm=k=>BOISSONS[mod(i+k,N)].nom;
   fiche.querySelector('.b3f-prec span').textContent=nm(-1);fiche.querySelector('.b3f-suiv span').textContent=nm(1);
   fiche.querySelector('.b3f-prec').setAttribute('aria-label','Boisson précédente : '+nm(-1));fiche.querySelector('.b3f-suiv').setAttribute('aria-label','Boisson suivante : '+nm(1));
@@ -434,23 +444,30 @@ function apparaitre(direct){
   gsap.fromTo(els,{y:26,opacity:0},{y:0,opacity:1,duration:.7,ease:'expo.out',stagger:.05,delay:direct?0:.45,overwrite:true});
   gsap.fromTo(contenu.querySelectorAll('.b3f-cubes i'),{scale:0,rotate:-30},{scale:1,rotate:0,duration:.5,ease:'back.out(2.4)',stagger:.06,delay:direct?.25:.9});
 }
-// la canette de la fiche se place en coordonnées d'écran : à gauche sur ordinateur, en haut sur téléphone
-const ray=new T.Raycaster(),v3=new T.Vector3();
+// la canette de la fiche se place en coordonnées d'écran, comme sur la maquette de Noah :
+// au milieu de la partie gauche sur ordinateur, en haut sur téléphone, toujours entière dans l'image
+const ray=new T.Raycaster(),v3=new T.Vector3(),v4=new T.Vector3();
+const versEcran=(x,y,r)=>{v4.set(x,y,1.3).project(C);return r.top+(1-v4.y)/2*r.height};
 function cible(){
   const r=toile.getBoundingClientRect(),tel=innerWidth<700;
-  const c=v3.set(0,pos.haut,1.3).project(C);
-  let nx=((tel?innerWidth*.5:innerWidth*.27)-r.left)/r.width*2-1, ny=tel?-(((innerHeight*.245)-r.top)/r.height*2-1):c.y;
-  v3.set(nx,ny,.5).unproject(C).sub(C.position).normalize();
+  const cx=tel?innerWidth/2:(innerWidth-cote.offsetWidth)/2;
+  let cy=r.top+r.height*(tel?.27:.53), h=r.height*(tel?.3:.64);
+  const haut=Math.max(r.top+8,tel?60:0), bas=tel?r.top+r.height*.44-6:r.bottom-8;
+  h=Math.min(h,bas-haut); cy=Math.min(Math.max(cy,haut+h/2),bas-h/2);
+  v3.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height*2-1),.5).unproject(C).sub(C.position).normalize();
   const t=(1.3-C.position.z)/v3.z; F.x=C.position.x+v3.x*t; F.y=C.position.y+v3.y*t; F.z=1.3;
-  F.s=pos.taille*(tel?.98:1.1);
+  F.s=h/Math.max(1,versEcran(F.x,F.y-1.26,r)-versEcran(F.x,F.y+1.24,r));   // la canette fait 2,5 de haut
 }
 let retour=null, pousse=false;
 function ouvrir(j){
   if(fx.ouvert) return; const u=boites[j].userData;
-  retour=document.activeElement; fx.ouvert=true; fx.j=j; u.spin=u.g.rotation.y; remplir(j%N);
-  fiche.hidden=false; zone.classList.add('b3-en-fiche'); document.documentElement.classList.add('b3-fiche-ouverte');
-  if(window.gsap&&!calme){gsap.fromTo(panneau,{xPercent:innerWidth<700?0:105,yPercent:innerWidth<700?105:0},{xPercent:0,yPercent:0,duration:.95,ease:'expo.out',delay:.18});
-    gsap.fromTo(fiche.querySelectorAll('.b3f-fermer,.b3f-nav,.b3f-tourner'),{opacity:0,y:12},{opacity:1,y:0,duration:.6,delay:.6,stagger:.08,ease:'power2.out'})}
+  retour=document.activeElement; fx.ouvert=true; fx.j=j; u.spin=u.g.rotation.y;
+  // la scène se cale en haut de l'écran (hors de la zone épinglée, la boisson montrée ne change pas)
+  if(st){const y=Math.min(Math.max(scrollY,st.start),st.end);if(Math.abs(y-scrollY)>1)scrollTo(0,y)}
+  else{const top=zone.getBoundingClientRect().top;if(Math.abs(top)>1)scrollTo(0,scrollY+top)}
+  fiche.hidden=false; remplir(j%N); zone.classList.add('b3-en-fiche'); document.documentElement.classList.add('b3-fiche-ouverte');
+  if(window.gsap&&!calme){gsap.fromTo(cote,{xPercent:innerWidth<700?0:105,yPercent:innerWidth<700?105:0},{xPercent:0,yPercent:0,duration:.95,ease:'expo.out',delay:.18});
+    gsap.fromTo(fiche.querySelectorAll('.b3f-fermer,.b3f-nav'),{opacity:0,y:12},{opacity:1,y:0,duration:.6,delay:.6,stagger:.08,ease:'power2.out'})}
   apparaitre(); panneau.scrollTop=0;
   history.pushState({b3:BOISSONS[j%N].id},'','#boisson-'+BOISSONS[j%N].id); pousse=true;
   setTimeout(()=>fiche.querySelector('.b3f-fermer').focus({preventScroll:true}),50); lancer();
@@ -459,7 +476,7 @@ function fermer(parHistorique){
   if(!fx.ouvert) return; fx.ouvert=false;
   zone.classList.remove('b3-en-fiche'); document.documentElement.classList.remove('b3-fiche-ouverte');
   const fin=()=>{if(!fx.ouvert)fiche.hidden=true};
-  if(window.gsap&&!calme){gsap.to(panneau,{xPercent:innerWidth<700?0:105,yPercent:innerWidth<700?105:0,duration:.6,ease:'power3.in',onComplete:fin});gsap.to(fiche.querySelectorAll('.b3f-fermer,.b3f-nav,.b3f-tourner'),{opacity:0,duration:.3})} else fin();
+  if(window.gsap&&!calme){gsap.to(cote,{xPercent:innerWidth<700?0:105,yPercent:innerWidth<700?105:0,duration:.6,ease:'power3.in',onComplete:fin});gsap.to(fiche.querySelectorAll('.b3f-fermer,.b3f-nav'),{opacity:0,duration:.3})} else fin();
   if(pousse&&!parHistorique){pousse=false;history.back()} else pousse=false;
   if(retour&&retour.focus) retour.focus({preventScroll:true});
 }
@@ -483,7 +500,7 @@ fiche.addEventListener('wheel',e=>{e.preventDefault();panneau.scrollTop+=e.delta
 fiche.addEventListener('touchmove',e=>{if(!e.target.closest('.b3f-panneau'))e.preventDefault()},{passive:false});
 // glisser à gauche fait tourner la canette
 {let x=null;
- fiche.addEventListener('pointerdown',e=>{if(e.target.closest('button,.b3f-panneau'))return;x=e.clientX;fx.glisse=true;fiche.setPointerCapture(e.pointerId)});
+ fiche.addEventListener('pointerdown',e=>{if(e.target.closest('button,.b3f-contenu,.b3f-barre'))return;x=e.clientX;fx.glisse=true;fiche.setPointerCapture(e.pointerId)});
  fiche.addEventListener('pointermove',e=>{if(x==null)return;const u=boites[fx.j].userData;u.spin+=(e.clientX-x)*.012;x=e.clientX});
  const fin=()=>{x=null;fx.glisse=false};fiche.addEventListener('pointerup',fin);fiche.addEventListener('pointercancel',fin);}
 // un clic sur une canette : celle du milieu ouvre sa fiche, une autre vient au milieu
@@ -498,13 +515,17 @@ $('.b3-vue').addEventListener('click',e=>{
 
 /* ---------- taille ---------- */
 function taille(){
-  const r=toile.getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height),asp=w/h;
-  R.setSize(w,h,false); C.aspect=asp;
-  // la vue ne prend que le haut de la section : le nom est dessous, jamais par-dessus une canette.
-  // On recule la caméra juste ce qu'il faut pour que la canette du milieu remplisse la hauteur.
+  // la toile couvre toute la scène (la canette de la fiche peut aller partout), mais le carrousel
+  // garde son cadrage : il est calculé pour la zone des canettes, au-dessus du nom
+  const sc=zone.querySelector('.b3-scene'),vue=$('.b3-vue');
+  const w=Math.max(1,sc.clientWidth),H=Math.max(1,sc.clientHeight),y0=vue.offsetTop-vue.offsetHeight*.08,h=Math.max(1,vue.offsetHeight*1.08),asp=w/h;
+  toile.style.top=-vue.offsetTop+'px'; toile.style.height=H+'px';
+  R.setSize(w,H,false); C.aspect=asp;
+  // on recule la caméra juste ce qu'il faut pour que la canette du milieu remplisse la hauteur
   const tel=innerWidth<700||asp<.8; C.fov=tel?30:24; pos.pas=tel?1.1:1.5; pos.rec=tel?.7:.6; pos.taille=.8;
   const tg=2*Math.tan(C.fov*Math.PI/360), d=Math.max(2.75/tg,(tel?3.3:5)/(asp*tg));
-  C.position.set(0,.5*d/10,1.3+d); C.lookAt(0,.05,1.3-d*.2); C.updateProjectionMatrix();
+  C.position.set(0,.5*d/10,1.3+d); C.lookAt(0,.05,1.3-d*.2);
+  C.setViewOffset(w,h,0,-y0,w,H); C.updateProjectionMatrix();
 }
 addEventListener('resize',taille);
 

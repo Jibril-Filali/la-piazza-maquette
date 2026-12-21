@@ -22,7 +22,8 @@ async function montrer(nom,base){
 /* place de la pizza : grande et coupée par le bord en haut de l'affiche, puis posée à droite de la carte */
 function place(){
   const h=2*6*Math.tan(14*Math.PI/180)/2,w=h*W/H, ouv=racine.classList.contains('ouverte');
-  if(fp){ if(petit.matches){const e=Math.min(.78*w,.36*h);return{x:0,y:h*.5,e,i:.85,q:1}} const e=Math.min(w*.34,h*.62);return{x:-w*.46,y:-h*.02,e,i:.92,q:1} }
+  // fiche (mise en page de Noah) : au milieu de la partie gauche sur ordinateur, en haut sur téléphone
+  if(fp){ if(petit.matches){const e=Math.min(.8*w,.35*h);return{x:0,y:h*.5,e,i:.85,q:1}} const g=1-(pzCote.offsetWidth||0)/W, e=Math.min(w*g*.72,h*.66);return{x:-w*(1-g),y:h*.04,e,i:.9,q:1} }
   if(petit.matches){ if(ouv){const e=Math.min(.86*w,.62*h);return{x:0,y:h*.42,e,i:.75}} const e=w*.74;return{x:w*.48,y:h-e*.42,e,i:1.15}}
   const haut=$('carte').getBoundingClientRect().top, p=Math.max(0,Math.min(1,1-(haut-H*.35)/(H*.5))), q=p*p*(3-2*p);
   const e1=Math.min(w*.36,h*.6), e0=Math.min(w*.44,h*.95), mix=(a,b)=>a+(b-a)*q;
@@ -85,21 +86,28 @@ const VIANDE=/jambon|viande|merguez|poulet|andouillette|chorizo|lardons|saumon|t
 const pf=document.createElement('div');pf.className='pz-fiche';pf.hidden=true;pf.setAttribute('role','dialog');pf.setAttribute('aria-modal','true');pf.setAttribute('aria-labelledby','pzf-titre');
 pf.innerHTML=`<p class="pzf-fond" aria-hidden="true"></p><button class="pzf-fermer" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>Toute la carte</button>
   <div class="pzf-nav"><button type="button" class="pzf-prec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg><span></span></button><button type="button" class="pzf-couper" aria-pressed="false">Séparer les parts</button><button type="button" class="pzf-suiv"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
-  <article class="pzf-panneau" tabindex="-1"><div class="pzf-contenu"></div></article>`;
+  <div class="pzf-cote"><article class="pzf-panneau" tabindex="-1"><div class="pzf-espace" aria-hidden="true"></div><div class="pzf-contenu"></div></article>
+  <div class="pzf-barre"><span class="pzf-prix"></span><button class="pzf-commande" type="button">Je commande</button></div></div>`;
 document.body.append(pf);
-const pzp=pf.querySelector('.pzf-panneau'),pzc=pf.querySelector('.pzf-contenu');
+const pzp=pf.querySelector('.pzf-panneau'),pzc=pf.querySelector('.pzf-contenu'),pzCote=pf.querySelector('.pzf-cote'),pzFond=pf.querySelector('.pzf-fond');
+// le grand nom remplit la largeur de la partie gauche (en haut sur téléphone), plus petit s'il est long
+function ajusterNomP(){const s=pzFond.firstChild;if(!s)return;const large=petit.matches?innerWidth*.92:(innerWidth-pzCote.offsetWidth)*.86,max=petit.matches?84:Math.min(150,innerHeight*.155);
+  pzFond.style.fontSize='100px';pzFond.style.fontSize=Math.min(max,100*large/(s.offsetWidth||1)).toFixed(1)+'px'}
+addEventListener('resize',()=>{if(fp)ajusterNomP()});
+// sur téléphone, le panneau qui remonte passe devant la pizza : elle s'efface avec les flèches
+pzp.addEventListener('scroll',()=>racine.classList.toggle('pzf-deplie',petit.matches&&pzp.scrollTop>pf.querySelector('.pzf-espace').offsetHeight*.45),{passive:true});
 function remplirP(i){
   const p=plats[i],ing=p[1].split(/,\s*/),creme=/^cr[èe]me/i.test(p[1]),calz=/^calz/.test(p[3]);
   const all=ALL.filter(([,r])=>r.test(p[1])).map(([n])=>n),vege=!VIANDE.test(p[1]);
-  const rep=[calz?'Chausson fermé':'8 parts',creme?'Base crème':'Base tomate',vege?'Végétarienne':'',p[4]||''].filter(Boolean);
-  pzc.innerHTML=`<p class="pzf-sur">${esc(catDe(i))}</p><h2 class="pzf-nom" id="pzf-titre">${esc(p[0])}</h2><p class="pzf-prix">${prix(p[2])}<small>à emporter</small></p>
+  const rep=[calz?'Chausson fermé':'8 parts',creme?'Base crème':'Base tomate',vege?'Végétarienne':'','À emporter'].filter(Boolean);
+  pzc.innerHTML=`<p class="pzf-sur">${esc(catDe(i))}</p><div class="pzf-titre"><h2 class="pzf-nom" id="pzf-titre">${esc(p[0])}</h2>${p[4]?`<p class="pzf-badge">${esc(p[4].toLowerCase())}</p>`:''}</div>
     <ul class="pzf-reperes">${rep.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
-    <div class="pzf-bloc"><h3>Ce qu'il y a dessus</h3><ol class="pzf-ing">${ing.map((x,k)=>`<li><span>${String(k+1).padStart(2,'0')}</span>${esc(x.charAt(0).toUpperCase()+x.slice(1))}</li>`).join('')}</ol></div>
-    <div class="pzf-bloc"><h3>Allergènes</h3><ul class="pzf-all">${all.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>
-      <p class="pzf-note">D'après la liste des ingrédients. La pâte contient du blé. Demandez au restaurant pour les traces et les allergies sévères.</p></div>
-    <div class="pzf-agir"><button class="pzf-commande" type="button" data-ajout="pizza:${esc(p[0])}">Je commande</button><span>${prix(p[2])}</span></div>
+    <section class="pzf-bloc"><h3>Ce qu'il y a dessus</h3><ul class="pzf-ing">${ing.map(x=>`<li>${esc(x.charAt(0).toUpperCase()+x.slice(1))}</li>`).join('')}</ul></section>
+    <section class="pzf-bloc pzf-allerg"><h3>Allergènes</h3><ul class="pzf-all">${all.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>
+      <p class="pzf-note">D'après la liste des ingrédients. Pour les traces ou une allergie sévère, demandez au restaurant.</p></section>
     <p class="pzf-source">Photo d'illustration. Recette et allergènes à valider avec le pizzaiolo.</p>`;
-  pf.querySelector('.pzf-fond').textContent=p[0];pf.querySelector('.pzf-fond').style.fontSize=`min(12vw,${(80/Math.max(6,p[0].length)).toFixed(2)}vw)`;
+  pf.querySelector('.pzf-prix').textContent=prix(p[2]); pf.querySelector('.pzf-commande').dataset.ajout='pizza:'+p[0];
+  pzFond.innerHTML=`<span>${esc(p[0])}</span>`; ajusterNomP();
   const nm=k=>plats[(i+k+plats.length)%plats.length][0];
   pf.querySelector('.pzf-prec span').textContent=nm(-1);pf.querySelector('.pzf-suiv span').textContent=nm(1);
   pf.querySelector('.pzf-prec').setAttribute('aria-label','Pizza précédente : '+nm(-1));pf.querySelector('.pzf-suiv').setAttribute('aria-label','Pizza suivante : '+nm(1));
@@ -112,17 +120,17 @@ let pzRetour=null,pzPousse=false,etaitOuverte=false;
 function ouvrirP(){
   if(fp||choix<0||!S) return; fp=true; pzRetour=document.activeElement; etaitOuverte=racine.classList.contains('ouverte');
   if(etaitOuverte){racine.classList.remove('ouverte')}
-  remplirP(choix); pf.hidden=false; racine.classList.add('pz-ouverte'); L=null; taille(); pzp.scrollTop=0;
+  pf.hidden=false; remplirP(choix); racine.classList.add('pz-ouverte'); L=null; taille(); pzp.scrollTop=0;
   if(window.gsap&&!calme){gsap.fromTo(pf,{'--voile':0},{'--voile':1,duration:.5,ease:'power2.out'});
-    gsap.fromTo(pzp,{xPercent:petit.matches?0:105,yPercent:petit.matches?105:0},{xPercent:0,yPercent:0,duration:.95,ease:'expo.out',delay:.12});
+    gsap.fromTo(pzCote,{xPercent:petit.matches?0:105,yPercent:petit.matches?105:0},{xPercent:0,yPercent:0,duration:.95,ease:'expo.out',delay:.12});
     gsap.fromTo(pf.querySelectorAll('.pzf-fermer,.pzf-nav'),{opacity:0,y:12},{opacity:1,y:0,duration:.6,delay:.5,stagger:.08,ease:'power2.out'})}
   history.pushState({pizza:plats[choix][0]},'','#pizza-'+plats[choix][3]); pzPousse=true;
   setTimeout(()=>pf.querySelector('.pzf-fermer').focus({preventScroll:true}),50); bouger();
 }
 function fermerP(parHist){
   if(!fp) return; fp=false;
-  const fin=()=>{if(fp)return;pf.hidden=true;racine.classList.remove('pz-ouverte');L=null;taille();if(etaitOuverte&&petit.matches)racine.classList.add('ouverte')};
-  if(window.gsap&&!calme){gsap.to(pzp,{xPercent:petit.matches?0:105,yPercent:petit.matches?105:0,duration:.55,ease:'power3.in'});gsap.to(pf,{'--voile':0,duration:.5,delay:.2,ease:'power2.in',onComplete:fin});gsap.to(pf.querySelectorAll('.pzf-fermer,.pzf-nav'),{opacity:0,duration:.3})} else fin();
+  const fin=()=>{if(fp)return;pf.hidden=true;racine.classList.remove('pz-ouverte','pzf-deplie');L=null;taille();if(etaitOuverte&&petit.matches)racine.classList.add('ouverte')};
+  if(window.gsap&&!calme){gsap.to(pzCote,{xPercent:petit.matches?0:105,yPercent:petit.matches?105:0,duration:.55,ease:'power3.in'});racine.classList.remove('pzf-deplie');gsap.to(pf,{'--voile':0,duration:.5,delay:.2,ease:'power2.in',onComplete:fin});gsap.to(pf.querySelectorAll('.pzf-fermer,.pzf-nav'),{opacity:0,duration:.3})} else fin();
   if(pzPousse&&!parHist){pzPousse=false;history.back()} else pzPousse=false;
   if(pzRetour&&pzRetour.focus) pzRetour.focus({preventScroll:true}); bouger();
 }
@@ -141,7 +149,7 @@ pf.addEventListener('keydown',e=>{
 pf.addEventListener('wheel',e=>{e.preventDefault();pzp.scrollTop+=e.deltaY},{passive:false});
 pf.addEventListener('touchmove',e=>{if(!e.target.closest('.pzf-panneau'))e.preventDefault()},{passive:false});
 {let g=null;
- pf.addEventListener('pointerdown',e=>{if(e.target.closest('button,.pzf-panneau'))return;g={x:e.clientX,y:e.clientY,d:0};drag=g;pf.setPointerCapture(e.pointerId)});
+ pf.addEventListener('pointerdown',e=>{if(e.target.closest('button,.pzf-contenu,.pzf-barre'))return;g={x:e.clientX,y:e.clientY,d:0};drag=g;pf.setPointerCapture(e.pointerId)});
  pf.addEventListener('pointermove',e=>{if(!g)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;tour+=dx*.008;vtour=dx*.35;incl=Math.max(-.6,Math.min(.5,incl+dy*.005));g.d+=Math.abs(dx)+Math.abs(dy);g.x=e.clientX;g.y=e.clientY;bouger()});
  const fin=()=>{if(g&&g.d<5&&!/^calz/.test(plats[choix][3])){separer(!coupe);majCouper()}g=null;drag=null};pf.addEventListener('pointerup',fin);pf.addEventListener('pointercancel',()=>{g=null;drag=null});}
 const voirP=document.createElement('button');voirP.type='button';voirP.className='voir';voirP.textContent='La fiche';$('couper').after(voirP);
