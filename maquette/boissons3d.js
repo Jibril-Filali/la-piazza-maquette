@@ -217,6 +217,8 @@ function metal(teinte=0xd2d5da){
    les marques restent à leurs propriétaires. L'avant de la canette est au milieu du dessin. */
 const MAT={fond:[.3,.22],blanc:[.36,.04],encre:[.34,.18],alu:[.2,1],mat:[.6,.1],metal:[.2,.78]};
 const LOGO_COCA=new Path2D(COCA_D), LOGO_TAUREAU=new Path2D(TAUREAU_D);
+const LOGOS=window.LOGOS_BOISSONS||{}, chemins={};
+const chemin=(nom,i,d)=>chemins[nom+i]||(chemins[nom+i]=new Path2D(d));
 function etiquette(b){
   const faire=(mode,W)=>{
     // pixels carrés sur la canette : tour complet = π × 58 mm, hauteur imprimée = 2,3 × 58 mm
@@ -268,6 +270,15 @@ function etiquette(b){
     const fleur=(cx,cy,r)=>{x.save();x.translate(cx,cy);x.rotate(h()*TAU);for(let p=0;p<5;p++){x.rotate(TAU/5);
         x.fillStyle=radial('blanc',r*.45,0,r*.62,[[0,'#fff0f5'],[.55,'#f9b7cf'],[1,'#ea7ea8']]);x.beginPath();x.ellipse(r*.5,0,r*.5,r*.37,0,0,TAU);x.fill()}
       rond(P('encre','#b8164f'),0,0,r*.2);for(let p=0;p<8;p++){const a=p/8*TAU;rond(P('encre','#f6d34a'),Math.cos(a)*r*.3,Math.sin(a)*r*.3,r*.05)}x.restore()};
+    // un vrai logo (boissons-logos.js) : centré en (cx,cy), largeur larg ; teinte(couleur d'origine, n° de la pièce) donne la couleur ou rien ;
+    // options : haut (hauteur voulue, pour l'étirer comme sur la canette), ang, ombre [couleur, dx, dy], contour [couleur, épaisseur]
+    const logo=(nom,cx,cy,larg,teinte,o={})=>{const L=LOGOS[nom];if(!L)return false;const sx=larg*k/L.w,sy=o.haut?o.haut*k/L.h:sx;
+      x.save();x.translate(cx,cy);x.rotate(o.ang||0);x.scale(sx,sy);x.translate(-L.w/2,-L.h/2);x.lineJoin='round';
+      const passe=(st,dx,dy,ep)=>L.p.forEach(([f,op,d],i)=>{const c=st||teinte(f,i);if(!c)return;const ch=chemin(nom,i,d);x.globalAlpha=mode==='c'&&!st?op:1;
+        if(ep){x.strokeStyle=c;x.lineWidth=ep*k/sx;x.stroke(ch)}else{x.fillStyle=c;if(dx||dy){x.save();x.translate(dx*k/sx,dy*k/sy);x.fill(ch);x.restore()}else x.fill(ch)}});
+      if(o.ombre)for(let i=o.ombre[3]||1;i>0;i--)passe(o.ombre[0],o.ombre[1]*i/(o.ombre[3]||1),o.ombre[2]*i/(o.ombre[3]||1));
+      if(o.contour)passe(o.contour[0],0,0,o.contour[1]);
+      passe(null,0,0);x.restore();return true};
     const BLANC=P('blanc','#ffffff'), ALU=P('alu','#e2e4e8');
     const H1="800 # 'Hanken Grotesk',sans-serif", H7="700 # 'Hanken Grotesk',sans-serif", H4="400 # 'Hanken Grotesk',sans-serif",
       ANT="400 # 'Anton',sans-serif", SERIF="700 # Georgia,'Times New Roman',serif", SERIFI="italic 700 # Georgia,'Times New Roman',serif", SCRIPT="500 # 'WindSong',cursive";
@@ -281,20 +292,19 @@ function etiquette(b){
       texte('33cl',F,H*.862,118,H1,BLANC,{espace:-1});
       x.save();x.translate(W*.06,H*.2);x.rotate(Math.PI/2);x.scale(520*k/24,520*k/24);x.translate(0,-12);x.fillStyle=BLANC;x.fill(LOGO_COCA);x.restore();
     },
-    fanta(){ // orange lumineux, FANTA blanc cerné et extrudé de bleu nuit, feuille verte, pastille « Orange », rondelles
-      rect(radial('fond',F,H*.4,W*.42,[[0,'#ffa526'],[.55,'#ff8400'],[1,'#f26500']]),0,0,W,H);
-      if(mode==='c'){x.save();x.globalAlpha=.1;x.fillStyle='#fff3c0';for(let i=0;i<16;i++){const a=i/16*TAU;x.beginPath();x.moveTo(F,H*.4);x.arc(F,H*.4,W*.3,a,a+.12);x.closePath();x.fill()}x.restore()}
-      bulles(60,'#ffe7bd',.6,.97,3,12,true);
-      agrume(X(-300),H*.77,190*k,'#ff8f00','#fff2d8','#ff9d1c','#ffc85a');
-      agrume(X(260),H*.8,160*k,'#ff8f00','#fff2d8','#ff9d1c','#ffc85a');
-      rond(radial('fond',X(620)-50*k,H*.7,240*k,[[0,'#ffc04a'],[.7,'#ff8a00'],[1,'#e86800']]),X(620),H*.72,200*k);
-      feuille(X(-235),H*.235,250*k,62*k,-2.55,'#8fd14f','#2e8b3d','#c9f29b');
-      x.save();x.translate(F,H*.4);x.rotate(-.07);
-      texte('FANTA',0,0,330,ANT,BLANC,{contour:P('encre','#0b2f6b'),ep:30,relief:[P('encre','#0b2f6b'),36,.45,1],espace:6,max:860});
-      x.restore();
-      pilule(P('encre','#2f9e44'),F,H*.572,330*k,98*k);
-      texte('Orange',F,H*.572,74,H1,BLANC,{penche:-.14});
-      texte('33cl',F,H*.93,62,H1,P('encre','#0b2f6b'));
+    fanta(){ // orange franc, le vrai logo (lettres blanches sur écusson bleu) sur toute la largeur, tranche d'orange et éclaboussure dessous
+      rect(degrade('fond',0,0,0,H,[[0,'#f47a14'],[.5,'#f26a0c'],[1,'#e85d08']]),0,0,W,H);
+      bulles(50,'#ffd9a8',.62,.97,3,11,true);
+      // éclaboussure de jus derrière la tranche
+      x.fillStyle=P('fond','#ffb01f');x.beginPath();for(let i=0;i<=40;i++){const a=i/40*TAU,rr=(150+46*Math.sin(a*6+.5)+30*Math.sin(a*11))*k;i?x.lineTo(X(150)+Math.cos(a)*rr*1.25,H*.565+Math.sin(a)*rr*.62):x.moveTo(X(150)+Math.cos(a)*rr*1.25,H*.565+Math.sin(a)*rr*.62)}x.fill();
+      for(const[dx,dy,r]of[[-70,-80,16],[330,-40,13],[300,70,18],[-40,70,11],[360,20,8]])rond(P('fond','#ffb01f'),X(150+dx),H*.565+dy*k,r*k);
+      agrume(X(170),H*.56,118*k,'#ff8f00','#fff2d8','#ff9d1c','#ffc85a');
+      feuille(X(60),H*.515,120*k,36*k,-2.5,'#8fd14f','#2e8b3d','#c9f29b');
+      logo('fanta',F,H*.315,800,(f,i)=>i?BLANC:P('encre','#1d2f9c'));
+      texte('orange',X(-190),H*.535,58,H1,BLANC,{align:'left'});
+      texte('saveur naturelle',X(-190),H*.57,24,H7,BLANC,{align:'left'});
+      texte('Avec du jus',X(-190),H*.615,24,H1,BLANC,{align:'left'});texte("d'orange",X(-190),H*.638,24,H1,BLANC,{align:'left'});
+      texte('33cl',F,H*.93,54,H1,BLANC);
     },
     orangina(){ // bleu nuit, spirale de zeste d'orange, ORANGINA blanc écrit de bas en haut, « et sa pulpe ! »
       rect(degrade('fond',0,0,0,H,[[0,'#133d80'],[.5,'#0c2d66'],[1,'#071c45']]),0,0,W,H);
@@ -320,78 +330,68 @@ function etiquette(b){
       texte('SANS ARÔME ARTIFICIEL',F,H*.94,26,H1,BLANC,{espace:6});
       texte('33cl',X(-330),H*.94,40,H1,BLANC);
     },
-    schweppes(){ // rouge orangé, écusson à la fontaine, bande jaune en biais avec Schweppes noir, agrumes coupés
+    schweppes(){ // rouge orangé, écusson à la fontaine, bande jaune en biais portant le vrai logo noir, agrumes coupés
       rect(degrade('fond',0,0,0,H,[[0,'#f45f2e'],[1,'#d9361f']]),0,0,W,H);
       for(let i=0;i<70;i++) rond(BLANC,h()*W,H*(.05+h()*.6),(2+h()*5)*k);
       texte('AGRUMES',F,H*.112,88,H1,BLANC,{espace:14});
       texte("BOISSON GAZEUSE AUX SAVEURS D'AGRUMES",F,H*.158,22,H7,BLANC,{espace:4});
       // l'écusson : rond rouge cerclé d'or, fontaine dorée à trois vasques
-      const ex=X(-150),ey=H*.3,er=92*k,or=P('encre','#f2c230');
+      const ex=X(-190),ey=H*.27,er=84*k,or=P('encre','#f2c230');
       rond(or,ex,ey,er);rond(P('encre','#c8102e'),ex,ey,er*.86);
       ovale(or,ex,ey+er*.5,er*.5,er*.09);ovale(or,ex,ey+er*.08,er*.33,er*.06);ovale(or,ex,ey-er*.28,er*.18,er*.04);rect(or,ex-er*.05,ey-er*.4,er*.1,er*.9);
       x.strokeStyle=or;x.lineWidth=er*.045;for(const s of[-1,1])for(let i=0;i<2;i++){x.beginPath();x.moveTo(ex,ey-er*(.42-i*.36));x.quadraticCurveTo(ex+s*er*(.3+i*.15),ey-er*(.55-i*.36),ex+s*er*(.34+i*.16),ey-er*(.05-i*.4));x.stroke()}
-      x.save();x.translate(F,H*.485);x.rotate(-.3);
-      rect(P('encre','#ffd400'),-560*k,-98*k,1120*k,196*k);
-      rect(P('encre','#e9b800'),-560*k,84*k,1120*k,14*k);
-      texte('Schweppes',0,6*k,172,SERIFI,P('encre','#111111'),{max:880});
-      x.restore();
-      texte('J. Schweppe',X(-150),H*.645,84,SCRIPT,BLANC,{ang:-.08});
-      texte('1783',X(210),H*.64,34,SERIF,BLANC,{espace:6});
-      agrume(X(-280),H*.81,150*k,'#f6a400','#fff3d1','#ff8a1f','#ffc15a');
-      agrume(X(30),H*.85,175*k,'#f2a7a2','#fff1eb','#ef4d5a','#ffa1a6');
-      agrume(X(310),H*.8,122*k,'#4e9a2a','#f3ffe0','#8ed04d','#c9f08b');
-      texte('33cl',X(-360),H*.94,36,H1,BLANC);
+      // la bande jaune suit la pente du logo (il monte de gauche à droite)
+      x.save();x.translate(F,H*.47);x.rotate(-.452);rect(P('encre','#ffd400'),-640*k,-112*k,1280*k,224*k);rect(P('encre','#e9b800'),-640*k,98*k,1280*k,14*k);x.restore();
+      logo('schweppes',F,H*.47,760,()=>P('encre','#111111'));
+      texte('J. Schweppe',X(170),H*.66,84,SCRIPT,BLANC,{ang:-.08});
+      texte('1783',X(-250),H*.7,34,SERIF,BLANC,{espace:6});
+      agrume(X(-280),H*.83,140*k,'#f6a400','#fff3d1','#ff8a1f','#ffc15a');
+      agrume(X(20),H*.86,165*k,'#f2a7a2','#fff1eb','#ef4d5a','#ffa1a6');
+      agrume(X(300),H*.82,118*k,'#4e9a2a','#f3ffe0','#8ed04d','#c9f08b');
+      texte('33cl',X(-370),H*.95,34,H1,BLANC);
     },
-    sprite(){ // vert franc, bandeau jaune courbe en haut, grand Sprite blanc penché avec son point jaune
-      rect(degrade('fond',0,0,0,H,[[0,'#00a651'],[1,'#008a3f']]),0,0,W,H);
-      if(mode==='c'){x.save();x.globalAlpha=.07;x.fillStyle='#ffffff';for(let i=0;i<9;i++){const xx=h()*W;x.beginPath();x.moveTo(xx,H*.2);x.lineTo(xx+90*k,H*.2);x.lineTo(xx-150*k,H);x.lineTo(xx-240*k,H);x.fill()}x.restore()}
-      bulles(80,'#e9fff1',.24,.97,5,24,true);
-      x.fillStyle=P('encre','#ffe600');x.beginPath();
-      for(let xx=0;xx<=W;xx+=8)x.lineTo(xx,H*(.072+.028*Math.cos((xx-F)/W*TAU)));for(let xx=W;xx>=0;xx-=8)x.lineTo(xx,H*(.168+.028*Math.cos((xx-F)/W*TAU)));x.fill();
-      texte('CITRON-CITRON VERT',F,H*.146,48,H1,P('encre','#00843d'),{espace:5});
-      { x.save();x.translate(F,H*.4);x.transform(1,0,-.22,1,0,0);const sz=360*k;x.font=H1.replace('#',sz+'px');x.textAlign='left';x.textBaseline='alphabetic';
-        const t='Sprıte',w=x.measureText(t).width,w1=x.measureText('Spr').width,wi=x.measureText('ı').width,ox=-w/2,oy=sz*.36;
-        x.lineJoin='round';x.strokeStyle=x.fillStyle=P('encre','#00582a');x.lineWidth=24*k;for(let i=16;i>0;i-=1.5){x.fillText(t,ox+i*.5*k,oy+i*k);x.strokeText(t,ox+i*.5*k,oy+i*k)}
-        x.strokeText(t,ox,oy);x.fillStyle=BLANC;x.fillText(t,ox,oy);
-        rond(P('encre','#ffe600'),ox+w1+wi*.55,oy-sz*.74,sz*.085);x.restore() }
-      texte('GOÛT NATURELLEMENT',F,H*.6,44,H1,BLANC,{espace:5});
-      texte('RAFRAÎCHISSANT',F,H*.64,44,H1,BLANC,{espace:5});
-      texte('AUX ARÔMES NATURELS DE CITRON ET CITRON VERT',F,H*.69,21,H7,BLANC,{espace:3});
-      texte('33cl',F,H*.91,58,H1,BLANC);
+    sprite(){ // vert franc, le vrai logo blanc couché le long de la canette, de bas en haut, petite mention jaune sur le côté
+      rect(degrade('fond',0,0,0,H,[[0,'#19b25a'],[.3,'#00a651'],[1,'#008c41']]),0,0,W,H);
+      if(mode==='c'){x.save();x.globalAlpha=.06;x.fillStyle='#ffffff';for(let i=0;i<9;i++){const xx=h()*W;x.beginPath();x.moveTo(xx,H*.1);x.lineTo(xx+90*k,H*.1);x.lineTo(xx-150*k,H);x.lineTo(xx-240*k,H);x.fill()}x.restore()}
+      bulles(70,'#e9fff1',.1,.97,5,22,true);
+      logo('sprite',X(-40),H*.49,1230,()=>BLANC,{ang:-Math.PI/2});
+      texte('CITRON-CITRON VERT',X(270),H*.4,34,H1,P('encre','#ffe600'),{ang:-Math.PI/2,espace:5});
+      texte('GOÛT NATURELLEMENT RAFRAÎCHISSANT',X(320),H*.4,20,H7,BLANC,{ang:-Math.PI/2,espace:3});
+      texte('33cl',X(290),H*.93,44,H1,BLANC);
     },
-    sevenup(){ // vert clair, énorme 7 blanc extrudé de bandes vertes, rond rouge « up », bandes géométriques
-      rect(radial('fond',F,H*.42,W*.45,[[0,'#8fd450'],[1,'#5fae30']]),0,0,W,H);
-      forme(P('fond','#4c9d2b'),[[0,H*.8],[W,H*.62],[W,H*.7],[0,H*.88]]);
-      forme(P('fond','#3b8a24'),[[0,H*.9],[W,H*.72],[W,H*.76],[0,H*.94]]);
-      texte('SAVEUR CITRON',F,H*.105,40,H1,BLANC,{espace:6});
-      texte('& CITRON VERT',F,H*.14,40,H1,BLANC,{espace:6});
-      const s=470*k,ox=X(-60)-s*.55,oy=H*.21, SEPT=[[0,0],[1,0],[1,.2],[.52,1.28],[.17,1.28],[.65,.22],[0,.22]].map(([a,bb])=>[ox+a*s,oy+bb*s]);
-      const bandes=[P('encre','#1f6e2b'),P('encre','#3f9a3a'),P('encre','#2a7f30'),P('encre','#6cbc45')];
-      for(let i=44;i>0;i-=1.5){const d=i*k;forme(bandes[Math.floor(i/11)%4],SEPT.map(([a,bb])=>[a+d*.75,bb+d]))}
-      forme(BLANC,SEPT);
-      rond(P('encre','#e31837'),X(165),H*.63,120*k);
-      texte('up',X(165),H*.622,150,H1,BLANC,{penche:-.16});
-      texte('33cl',F,H*.95,50,H1,BLANC);
+    sevenup(){ // verts en facettes, grand 7 blanc qui traverse la canette, rond rouge « up », mention jaune en haut
+      rect(P('fond','#86c440'),0,0,W,H);
+      // une face toutes les demi-canettes : facettes citron, vert sombre et vert moyen autour du 7
+      for(const c0 of[F-W/2,F,F+W/2]){const Q=v=>c0+v*k;
+        forme(P('fond','#c6db3c'),[[Q(200),H*.34],[Q(512),H*.34],[Q(512),H*.72],[Q(-140),H*.72]]);
+        forme(P('fond','#1f5c2e'),[[Q(-512),H*.6],[Q(-250),H*.6],[Q(60),H*.86],[Q(-512),H*.86]]);
+        forme(P('fond','#4fa83a'),[[Q(-512),H*.86],[Q(60),H*.86],[Q(512),H*.72],[Q(512),H],[Q(-512),H]]);
+        forme(P('fond','#2f7d33'),[[Q(-140),H*.72],[Q(512),H*.72],[Q(512),H*.8],[Q(-20),H*.8]]);
+        forme(BLANC,[[Q(-512),H*.255],[Q(330),H*.255],[Q(290),H*.34],[Q(-512),H*.34]]);
+        forme(BLANC,[[Q(70),H*.34],[Q(290),H*.34],[Q(-250),H*.64],[Q(-470),H*.64]]);
+      }
+      texte('SAVEUR CITRON & CITRON VERT',F,H*.13,34,H1,P('encre','#f2f58a'),{espace:8});
+      rond(P('encre','#e11b22'),X(90),H*.47,158*k);
+      texte('up',X(92),H*.462,205,H1,BLANC,{penche:-.2,espace:-6});
+      texte('33cl',X(300),H*.95,40,H1,BLANC);
     },
-    lipton(){ // jaune orangé, ovale rouge cerclé de jaune, pêche et feuilles, PÊCHE blanc, ICE TEA, pavé 33CL
+    lipton(){ // jaune orangé, le vrai logo (bandeau rouge sur soleil jaune), pêche et feuilles, PÊCHE blanc, ICE TEA, pavé 33CL
       rect(degrade('fond',0,0,0,H,[[0,'#ffc62a'],[.45,'#fbae28'],[1,'#f2861d']]),0,0,W,H);
-      feuille(X(-40),H*.46,230*k,62*k,-2.7,'#86c84a','#2f8a32','#c4ec92');
-      feuille(X(20),H*.47,200*k,54*k,-.35,'#7cc243','#2b8030','#bfe88c');
-      peche(X(150),H*.425,120*k); demiPeche(X(-150),H*.44,98*k,.4);
-      ovale(P('encre','#ffd200'),F,H*.2,250*k,142*k);ovale(P('encre','#e2231a'),F,H*.2,232*k,124*k);
-      texte('Lipton',F,H*.205,140,SERIFI,BLANC,{max:380});
-      texte('PÊCHE',F,H*.62,190,H1,BLANC,{espace:2,relief:[P('encre','#d9601a'),10,.3,1]});
-      texte('ICE TEA',F,H*.705,84,H1,BLANC,{espace:12,relief:[P('encre','#d9601a'),6,.3,1]});
-      rect(P('encre','#ffd200'),F-115*k,H*.83,230*k,94*k);
-      texte('33CL',F,H*.83+47*k,64,H1,P('encre','#b8361a'));
+      feuille(X(-40),H*.475,230*k,62*k,-2.7,'#86c84a','#2f8a32','#c4ec92');
+      feuille(X(20),H*.485,200*k,54*k,-.35,'#7cc243','#2b8030','#bfe88c');
+      peche(X(150),H*.445,116*k); demiPeche(X(-150),H*.46,94*k,.4);
+      const T=['#ffd41a','#ffffff','#ffffff','#ffffff','#ffffff','#ffffff','#ffffff','#ffffff','#ffffff','#8a0a1c','#c8102e','#ffffff'];
+      logo('lipton',F,H*.2,430,(f,i)=>P(i===0||i>=9?'encre':'blanc',T[i]));
+      texte('PÊCHE',F,H*.635,190,H1,BLANC,{espace:2,relief:[P('encre','#d9601a'),10,.3,1]});
+      texte('ICE TEA',F,H*.72,84,H1,BLANC,{espace:12,relief:[P('encre','#d9601a'),6,.3,1]});
+      rect(P('encre','#ffd200'),F-115*k,H*.84,230*k,94*k);
+      texte('33CL',F,H*.84+47*k,64,H1,P('encre','#b8361a'));
     },
-    fuze(){ // couleur pêche, grande feuille verte, demi-pêche, fuze blanc et tea vert, THÉ NOIR GLACÉ rouge
+    fuze(){ // couleur pêche, grande feuille verte, demi-pêche, le vrai logo (fuze blanc, tea sombre), THÉ NOIR GLACÉ rouge
       rect(degrade('fond',0,0,0,H,[[0,'#f8b28a'],[1,'#ee926c']]),0,0,W,H);
       feuille(X(-380),H*.5,760*k,215*k,-.62,'#8fcb4c','#2b8a3a','#bfe79a');
-      demiPeche(X(70),H*.43,150*k,.5);
-      { x.save();x.font=H1.replace('#',205*k+'px');x.textBaseline='middle';const w1=x.measureText('fuze').width,w2=x.measureText('tea').width,x0=F-(w1+w2)/2,y=H*.29;
-        x.lineJoin='round';x.lineWidth=10*k;x.strokeStyle=P('encre','#1f5f2e');x.strokeText('fuze',x0,y);x.fillStyle=BLANC;x.fillText('fuze',x0,y);
-        x.fillStyle=P('encre','#0f4a22');x.fillText('tea',x0+w1,y);x.restore() }
+      demiPeche(X(70),H*.44,150*k,.5);
+      logo('fuze',F,H*.285,640,(f,i)=>i?P('encre','#12351c'):BLANC,{ombre:[P('encre','#1f5f2e'),3,4,3]});
       rond(P('encre','#2f8f3a'),X(215),H*.12,66*k);
       texte('Faible en',X(215),H*.108,20,H1,BLANC);texte('calories',X(215),H*.132,20,H1,BLANC);
       texte('THÉ NOIR GLACÉ',F,H*.62,64,H1,P('encre','#c8102e'),{espace:3});
@@ -408,9 +408,7 @@ function etiquette(b){
           X_=X2;Y_=Y2;a+=(h()-.5)*.5}
         fl.forEach(([fx_,fy,r])=>fleur(fx_,fy,r))};
       branche(X(-300),H*1.02,-1.2,1250*k,30);branche(X(60),H*.62,-.75,620*k,15);branche(X(330),H*.98,-1.95,900*k,22);branche(X(-120),H*.3,-.2,420*k,12);
-      x.save();x.translate(X(-215),H*.5);x.rotate(-Math.PI/2);
-      texte('AriZona',0,0,250,SERIF,BLANC,{contour:P('encre','#b8902a'),ep:18,max:1150,espace:2,relief:[P('encre','#6b4a12'),10,.6,.6]});
-      x.restore();
+      logo('arizona',X(-215),H*.5,1120,f=>f==='#ffffff'?P('encre','#f29ab8'):BLANC,{ang:-Math.PI/2,contour:[P('encre','#2b2b2b'),9],ombre:[P('encre','#2b2b2b'),5,5,4]});
       texte('ORIGINAL',X(140),H*.64,30,H7,P('encre','#a8821f'),{espace:6});
       texte('Green Tea',X(140),H*.7,98,SERIF,P('encre','#1e5a3a'));
       texte('with HONEY',X(140),H*.755,30,H7,P('encre','#1e5a3a'),{espace:4});
@@ -437,7 +435,7 @@ function etiquette(b){
       rect(BLEU,0,0,W,H);
       for(const c0 of[F-W/2,F,F+W/2]){forme(ARG,[[c0+40*k,0],[c0+512*k,0],[c0+512*k,H*.5],[c0-70*k,H*.5]]);forme(ARG,[[c0-512*k,H*.5],[c0+70*k,H*.5],[c0-40*k,H],[c0-512*k,H]])}
       texte('Boisson énergisante',X(-190),H*.075,22,H7,BLANC,{align:'left'});texte('Avec taurine. Légèrement gazéifiée.',X(-190),H*.1,22,H4,BLANC,{align:'left'});
-      texte('Red Bull',F,H*.355,172,ANT,P('encre','#d8173a'),{espace:2});
+      logo('redbull',F,H*.355,560,()=>P('encre','#d2003c'));
       const s=16.5*k;rond(P('encre','#ffc20e'),F,H*.45,76*k);
       for(const sens of[1,-1]){x.save();x.translate(F,H*.478);x.scale(sens*s,s);x.translate(-18,-12.3);x.fillStyle=P('encre','#d8173a');x.fill(LOGO_TAUREAU);x.restore()}
       texte('ENERGY DRINK',F,H*.575,50,H1,P('encre','#d8173a'),{espace:14});
