@@ -2,7 +2,9 @@
    Relief fin et brillance (huile, fromage fondu) tirés de la photo, bord de pâte gonflé et doré,
    dessous cuit au four, tranches avec mie alvéolée, sauce et fromage, et fils de fromage qui
    s'étirent puis cassent quand on sépare les parts.
-   Chaque photo est un petit fichier ../photos/3d/nom.js, chargé seulement quand on en a besoin. */
+   Chaque photo est un petit fichier ../photos/3d/nom.js, chargé seulement quand on en a besoin.
+   Ces photos d'illustration tiennent la place des vraies : dès qu'une pizza a sa photo dans photos.js,
+   c'est elle qui est montrée (telle quelle, ou posée sur le volume si elle est prise du dessus). */
 window.PIZZAS3D=window.PIZZAS3D||{};
 window.Pizza3D=(()=>{
 const T=window.THREE, PARTS=8, TAU=Math.PI*2, cache={};
@@ -65,12 +67,53 @@ function mie(base){
   return C.mie[base]=new T.MeshStandardMaterial({map:t,roughness:.9,side:T.DoubleSide});
 }
 
+/* ---------- les vraies photos du restaurant (photos.js) ---------- */
+const PH=window.PHOTOS||{};
+const vraie=plat=>{const v=(PH.pizzas||{})[plat];return v?(typeof v==='string'?{src:v}:v):null};
+const ouvrirPhoto=async ph=>{const im=new Image();im.src=(PH.dossier||'../photos/')+'pizzas/'+ph.src;await im.decode();return im};
+/* Photo prise du dessus : on cherche le bord de la pizza en venant de l'extérieur. Ce qui l'entoure (table,
+   planche) ressemble au bout de chaque rayon, la pâte non. Sur une assiette ou un fond chargé, centre et rayon
+   se donnent à la main dans photos.js. */
+async function depuisPhoto(ph){
+  const im=await ouvrirPhoto(ph), w=im.naturalWidth, h=im.naturalHeight, N=240, marge=1.12;
+  const cx=(ph.centre?ph.centre[0]:.5)*w, cy=(ph.centre?ph.centre[1]:.5)*h;
+  let R=ph.rayon?ph.rayon*w:0, contour=new Array(N).fill(1);
+  if(!R){
+    const n=320, lim=Math.min(cx,cy,w-cx,h-cy), [c,x]=toile(n,n); x.filter='blur(1.5px)'; x.drawImage(im,cx-lim,cy-lim,2*lim,2*lim,0,0,n,n);
+    const q=x.getImageData(0,0,n,n).data, px=(t,r)=>{const k=((n/2+Math.sin(t)*r*n/2|0)*n+(n/2+Math.cos(t)*r*n/2|0))*4;return[q[k],q[k+1],q[k+2]]};
+    const rs=[];
+    for(let i=0;i<N;i++){const t=i/N*TAU,f=[0,0,0];for(let r=.97;r>.9;r-=.01){const p=px(t,r);for(let z=0;z<3;z++)f[z]+=p[z]/7}
+      let r=.9,suite=0;for(;r>.3;r-=.004){const p=px(t,r);suite=Math.hypot(p[0]-f[0],p[1]-f[1],p[2]-f[2])>46?suite+1:0;if(suite>=4)break}
+      rs.push(r+.016)}
+    const tri=[...rs].sort((a,b)=>a-b), med=tri[N>>1];
+    R=med*lim;
+    // le contour suit les petites irrégularités du bord, sans les rayons aberrants ; puis on le lisse
+    const brut=rs.map(r=>Math.min(1.1,Math.max(.9,r/med)));
+    contour=brut.map((_,i)=>{let s=0;for(let o=-3;o<=3;o++)s+=brut[(i+o+N)%N];return +(s/7).toFixed(4)});
+  }
+  const M=1024,[c,x]=toile(M,M),k=M/(2*marge*R);
+  x.fillStyle='#1c1512';x.fillRect(0,0,M,M);x.drawImage(im,M/2-cx*k,M/2-cy*k,w*k,h*k);
+  return {...ph,marge,contour,image:c};
+}
+/* Photo montrée telle quelle : une carte aux coins arrondis, avec son ombre, à la place de la pizza. */
+async function photo(ph){
+  const im=await ouvrirPhoto(ph), r=im.naturalWidth/im.naturalHeight, L=leger?900:1400, w=Math.round(r>=1?L:L*r), h=Math.round(r>=1?L/r:L), b=Math.round(L*.07);
+  const[c,x]=toile(w+2*b,h+2*b), coin=Math.min(w,h)*.07, forme=()=>{x.beginPath();x.roundRect?x.roundRect(b,b,w,h,coin):x.rect(b,b,w,h)};
+  x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=b*.7;x.shadowOffsetY=b*.28;x.fillStyle='#000';forme();x.fill();x.restore();
+  forme();x.clip();x.drawImage(im,b,b,w,h);
+  const e=2.05/Math.max(w,h), m=new T.Mesh(new T.PlaneGeometry(c.width*e,c.height*e),new T.MeshBasicMaterial({map:texture(c),transparent:true,toneMapped:false,depthWrite:false}));
+  m.rotation.x=-Math.PI/2;                        // couchée comme une pizza : la page la redresse face à l'objectif
+  const g=new T.Group();g.add(m);g.userData.photo=true;g.userData.taille=1;return g;
+}
+
 /* ---------- ce qu'on tire de chaque photo ---------- */
-async function charger(nom){
+async function charger(nom,ph){
   if(cache[nom]) return cache[nom];
   return cache[nom]=(async()=>{
-    if(!PIZZAS3D[nom]) await script((window.PHOTOS3D||'../photos/3d/')+nom+'.js');
-    const d=PIZZAS3D[nom], im=new Image(); im.src=d.image; await im.decode();
+    let d,im;
+    if(ph){d=await depuisPhoto(ph);im=d.image}
+    else{if(!PIZZAS3D[nom]) await script((window.PHOTOS3D||'../photos/3d/')+nom+'.js');
+      d=PIZZAS3D[nom]; im=new Image(); im.src=d.image; await im.decode()}
     const N=d.contour.length, bord=t=>{const q=((t/TAU)%1+1)%1*N,k=q|0,f=q-k;return d.contour[k]*(1-f)+d.contour[(k+1)%N]*f};
     // reliefs : fin pour la surface, large pour les bosses de garniture
     const n=256,ech=(flou)=>{const[c,x]=toile(n,n);x.filter=`blur(${flou}px)`;x.drawImage(im,0,0,n,n);return x.getImageData(0,0,n,n).data};
@@ -219,7 +262,9 @@ function fils(m,G,parts){
   maj(0);return{fil,maj};
 }
 
-async function pizza(nom,o={}){const m=await charger(nom),g=new T.Group();if(o.base)m.base=o.base;
+async function pizza(nom,o={}){
+  if(o.photo&&!o.photo.dessus){const g=await photo(o.photo);g.userData.nom=nom;return g}
+  const m=await charger(nom,o.photo),g=new T.Group();if(o.base)m.base=o.base;
   if(m.d.entier) g.add(part(m,0,true));
   else{const parts=[];for(let i=0;i<PARTS;i++){const p=part(m,i,false);parts.push(p);g.add(p)}const f=fils(m,g,parts);g.add(f.fil);g.userData.maj=f.maj}
   g.userData.nom=nom;g.userData.taille=m.d.taille||1;return g}
@@ -243,5 +288,5 @@ function scene(canvas,{ombre=true,ratio=Math.min(2,devicePixelRatio||1),garder=f
 }
 /* ombre douce de la pizza sur la table, à poser sous elle */
 function sol(){const o=new T.Mesh(new T.PlaneGeometry(7,7),new T.ShadowMaterial({opacity:.32}));o.rotation.x=-Math.PI/2;o.position.y=-.004;o.receiveShadow=true;return o}
-return {charger,pizza,scene,sol,PARTS};
+return {charger,pizza,scene,sol,vraie,PARTS};
 })();

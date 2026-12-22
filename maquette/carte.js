@@ -26,10 +26,21 @@ let choix=-1, actuelle=null, sortantes=[], coupe=false, tour=0, vtour=0, incl=0,
 const doux=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 function taille(){if(!S)return;const c=$('scene');W=c.clientWidth;H=c.clientHeight;S.r.setSize(W,H,false);S.cam.aspect=W/H;S.cam.updateProjectionMatrix();bouger()}
 
-async function montrer(nom,base){
-  if(!S) return; const j=++jeton;
+/* Vraie photo du restaurant (photos.js) ou illustration : la légende et le bouton des parts suivent.
+   Une pizza « entière » n'a pas de parts à séparer : calzone, ou photo montrée telle quelle. */
+const vraie=p=>Pizza3D.vraie(p[0]), entiere=p=>{const v=vraie(p);return /^calz/.test(p[3])||!!(v&&!v.dessus)};
+function majPhoto(p){
+  const v=vraie(p), e=entiere(p), mot=v?'Photo prise au restaurant.':"Photo d'illustration.", q=x=>document.querySelector(x);
+  $('couper').hidden=e; if(e&&coupe)separer(false);
+  if(q('.legende'))q('.legende').textContent=mot+(v&&!v.dessus?'':' Faites glisser la pizza pour la tourner.');
+  if(q('.pzf-couper'))q('.pzf-couper').hidden=e; if(q('.pzf-photo'))q('.pzf-photo').textContent=mot;
+}
+// plat : la ligne de la carte. Si la pizza a sa vraie photo, elle remplace l'illustration ; si le fichier manque, on garde la 3D
+async function montrer(nom,base,plat){
+  if(!S) return; const j=++jeton, ph=plat&&vraie(plat), illu=nom; if(ph) nom='photo:'+plat[0];
   if(actuelle&&actuelle.userData.nom===nom){vtour+=calme?0:5;return bouger()}
-  let g; try{g=await Pizza3D.pizza(nom,{base})}catch{return}
+  let g; try{g=await Pizza3D.pizza(nom,{base,photo:ph})}
+  catch{if(!ph)return; delete window.PHOTOS.pizzas[plat[0]]; if(plats[choix]===plat)majPhoto(plat); try{g=await Pizza3D.pizza(nom=illu,{base})}catch{return}}
   if(j!==jeton) return;
   if(actuelle){actuelle.userData.sort=0;sortantes.push(actuelle)}
   const p=new THREE.Group(); p.add(g); if(Pizza3D.sol)p.add(Pizza3D.sol()); p.userData={nom,g,ent:calme?1:0,ecart:calme?0:1}; S.s.add(p); actuelle=p; bouger();
@@ -50,8 +61,9 @@ function dessiner(t){
   const c=place(); if(!L||calme) L={...c}; else for(const k of ['x','y','e','i']) L[k]=doux(L[k],c[k],7,dt);
   if(!drag){vtour=doux(vtour,calme?0:.16,2.2,dt)} tour+=vtour*dt; incl=drag?incl:doux(incl,0,2.5,dt);
   const pose=(p,e,y)=>{const bob=calme?0:Math.sin(t/1400)*.025;
-    p.position.set(L.x+sx*.05,L.y+bob+y,0); p.scale.setScalar(Math.max(.001,L.e*e*(p.userData.g.userData.taille||1)*(1-.17*Math.min(1,p.userData.ecart)))); p.rotation.set(L.i+sy*.12+incl,0,-sx*.1);
-    const d=p.userData.ecart; p.userData.g.rotation.y=tour+(p.userData.sens||0);
+    const ph=p.userData.g.userData.photo;        // une vraie photo se tient droite, face à l'objectif, et ne tourne pas
+    p.position.set(L.x+sx*.05,L.y+bob+y,0); p.scale.setScalar(Math.max(.001,L.e*e*(p.userData.g.userData.taille||1)*(1-.17*Math.min(1,p.userData.ecart)))); p.rotation.set(ph?Math.PI/2+sy*.05:L.i+sy*.12+incl,0,ph?-sx*.04:-sx*.1);
+    const d=p.userData.ecart; p.userData.g.rotation.y=ph?(p.userData.sens||0)*.3:tour+(p.userData.sens||0);
     p.userData.g.children.forEach(q=>{const u=q.userData;if(p.userData.g.children.length<2||u.dx===undefined)return;const r=d*(.16+.9*Math.max(0,d-1)),z=d>0?(u.i%2?.1:.02)*Math.min(1,d)*(calme?1:1+.35*Math.sin(t/700+u.i*1.7)):0;q.position.set(u.dx*r,z,u.dz*r)});if(p.userData.g.userData.maj)p.userData.g.userData.maj(dt)};
   if(actuelle){const u=actuelle.userData;u.ent=doux(u.ent,1,5.5,dt);u.ecart=doux(u.ecart,coupe?1:0,u.ent>.8?6:3,dt);u.sens=(1-u.ent)*-3.4;pose(actuelle,.25+.75*u.ent,(1-u.ent)*-2.2)}
   sortantes=sortantes.filter(p=>{const u=p.userData;u.sort+=dt*(calme?99:2.6);u.ecart+=dt*3.2;u.sens=(u.sens||0)+dt*2;if(u.sort>=1){S.s.remove(p);p.traverse(o=>o.geometry&&o.geometry.dispose());return false}pose(p,1-u.sort*u.sort,u.sort*u.sort*1.1);return true});
@@ -63,7 +75,7 @@ function bouger(){reveil=performance.now()+400;if(S&&!demande&&visible) demande=
 
 function choisir(i,ouvrir){
   if(i!==choix){choix=i;btns.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));const p=plats[i];$('nom').textContent=p[0];$('recette').textContent=p[1];$('ajouter').dataset.ajout='pizza:'+p[0];
-    $('couper').hidden=/^calz/.test(p[3]); if(/^calz/.test(p[3]))separer(false); montrer(p[3],/^cr[èe]me/i.test(p[1])?'creme':'tomate')}
+    majPhoto(p); montrer(p[3],/^cr[èe]me/i.test(p[1])?'creme':'tomate',p)}
   if(ouvrir&&petit.matches) feuille(true);
 }
 function separer(x){coupe=x;$('couper').setAttribute('aria-pressed',x);$('couper').textContent=x?'Rassembler les parts':'Séparer les parts';bouger()}
@@ -86,7 +98,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){if(racine.classList.contains
 const pr=$('prise');
 pr.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,d:0};pr.setPointerCapture(e.pointerId);pr.classList.add('tenue')});
 pr.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;tour+=dx*.008;vtour=dx*.35;incl=Math.max(-.6,Math.min(.5,incl+dy*.005));drag.d+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;bouger()});
-const lacher=()=>{if(drag&&drag.d<5&&choix>=0&&!/^calz/.test(plats[choix][3]))separer(!coupe);drag=null;pr.classList.remove('tenue')};
+const lacher=()=>{if(drag&&drag.d<5&&choix>=0&&!entiere(plats[choix]))separer(!coupe);drag=null;pr.classList.remove('tenue')};
 pr.addEventListener('pointerup',lacher);pr.addEventListener('pointercancel',()=>{drag=null;pr.classList.remove('tenue')});
 if(!calme) addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){sx=e.clientX/innerWidth*2-1;sy=e.clientY/innerHeight*2-1}},{passive:true});
 addEventListener('scroll',bouger,{passive:true}); addEventListener('resize',()=>{if(!petit.matches&&racine.classList.contains('ouverte'))racine.classList.remove('ouverte');L=null;taille()});
@@ -115,20 +127,20 @@ pzp.addEventListener('scroll',()=>racine.classList.toggle('pzf-deplie',petit.mat
 function remplirP(i){
   const p=plats[i],ing=p[1].split(/,\s*/),creme=/^cr[èe]me/i.test(p[1]),calz=/^calz/.test(p[3]);
   const all=allergenes(p),vege=!VIANDE.test(p[1]),table=aTable(p),plus=INFO.enSalle[p[0]];
-  const rep=[INFO.taille||'',calz?'Chausson fermé':'8 parts',creme?'Base crème':'Base tomate',vege?'Végétarienne':''].filter(Boolean);
+  const rep=[INFO.taille||'',calz?'Chausson fermé':'',creme?'Base crème':'Base tomate',vege?'Végétarienne':''].filter(Boolean);
   pzc.innerHTML=`<p class="pzf-sur">${esc(catDe(i))}</p><div class="pzf-titre"><h2 class="pzf-nom" id="pzf-titre">${esc(p[0])}</h2>${p[4]?`<p class="pzf-badge">${esc(p[4].toLowerCase())}</p>`:''}</div>
     <ul class="pzf-reperes">${rep.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
     <dl class="pzf-tarifs"><div><dt>À emporter</dt><dd>${prix(p[2])}</dd></div><div><dt>Sur place</dt><dd>${table==null?'<small>Pas sur la carte de la salle</small>':prix(table)+(plus?`<small>${esc(plus)}</small>`:'')}</dd></div></dl>
     <section class="pzf-bloc"><h3>Ce qu'il y a dessus</h3><ul class="pzf-ing">${ing.map(x=>`<li>${esc(x.charAt(0).toUpperCase()+x.slice(1))}</li>`).join('')}</ul></section>
     <section class="pzf-bloc pzf-allerg"><h3>Allergènes</h3><ul class="pzf-all">${all.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>
       <p class="pzf-note">Relevés sur la carte du restaurant. Pour les traces ou une allergie sévère, demandez au restaurant.</p></section>
-    <p class="pzf-source">Photo d'illustration. Prix, recette et allergènes relevés sur la carte du restaurant, à valider avec le pizzaiolo.</p>`;
+    <p class="pzf-source"><span class="pzf-photo">Photo d'illustration.</span> Prix, recette et allergènes relevés sur la carte du restaurant, à valider avec le pizzaiolo.</p>`;
   pf.querySelector('.pzf-prix').innerHTML=`${prix(p[2])}<small>à emporter</small>`; pf.querySelector('.pzf-commande').dataset.ajout='pizza:'+p[0];
   pzFond.innerHTML=`<span>${esc(p[0])}</span>`; ajusterNomP();
   const nm=k=>plats[(i+k+plats.length)%plats.length][0];
   pf.querySelector('.pzf-prec span').textContent=nm(-1);pf.querySelector('.pzf-suiv span').textContent=nm(1);
   pf.querySelector('.pzf-prec').setAttribute('aria-label','Pizza précédente : '+nm(-1));pf.querySelector('.pzf-suiv').setAttribute('aria-label','Pizza suivante : '+nm(1));
-  pf.querySelector('.pzf-couper').hidden=calz; majCouper();
+  majPhoto(p); majCouper();
   if(window.gsap&&!calme){gsap.fromTo(pzc.children,{y:24,opacity:0},{y:0,opacity:1,duration:.7,ease:'expo.out',stagger:.05,delay:fp?.05:.4,overwrite:true});
     gsap.fromTo(pzc.querySelectorAll('.pzf-ing li'),{x:18,opacity:0},{x:0,opacity:1,duration:.5,ease:'power3.out',stagger:.04,delay:fp?.25:.7})}
 }
@@ -168,7 +180,7 @@ pf.addEventListener('touchmove',e=>{if(!e.target.closest('.pzf-panneau'))e.preve
 {let g=null;
  pf.addEventListener('pointerdown',e=>{if(e.target.closest('button,.pzf-contenu,.pzf-barre'))return;g={x:e.clientX,y:e.clientY,d:0};drag=g;pf.setPointerCapture(e.pointerId)});
  pf.addEventListener('pointermove',e=>{if(!g)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;tour+=dx*.008;vtour=dx*.35;incl=Math.max(-.6,Math.min(.5,incl+dy*.005));g.d+=Math.abs(dx)+Math.abs(dy);g.x=e.clientX;g.y=e.clientY;bouger()});
- const fin=()=>{if(g&&g.d<5&&!/^calz/.test(plats[choix][3])){separer(!coupe);majCouper()}g=null;drag=null};pf.addEventListener('pointerup',fin);pf.addEventListener('pointercancel',()=>{g=null;drag=null});}
+ const fin=()=>{if(g&&g.d<5&&!entiere(plats[choix])){separer(!coupe);majCouper()}g=null;drag=null};pf.addEventListener('pointerup',fin);pf.addEventListener('pointercancel',()=>{g=null;drag=null});}
 const voirP=document.createElement('button');voirP.type='button';voirP.className='voir';voirP.textContent='La fiche';$('couper').after(voirP);
 voirP.addEventListener('click',ouvrirP);
 $('nom').addEventListener('click',ouvrirP);

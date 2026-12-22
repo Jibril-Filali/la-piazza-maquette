@@ -1,0 +1,10 @@
+Photos des boissons du restaurant.
+
+Déposer ici une photo par boisson (debout, de face). Le mieux : un PNG ou un WebP détouré, à fond
+transparent. Une photo sur fond blanc ou uni marche aussi, le fond est retiré tout seul.
+
+Puis écrire son nom dans maquette/photos.js, par exemple :
+    coca:'coca.png',
+
+La photo prend alors la place de la canette en 3D, dans le carrousel comme dans la fiche.
+Noms à utiliser : coca, fanta, orangina, schweppes, sprite, sevenup, lipton, fuze, arizona, oasis, redbull.

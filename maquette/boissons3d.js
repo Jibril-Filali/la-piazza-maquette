@@ -3,7 +3,9 @@
    les flèches et le sélecteur du bas font la même chose.
    Les canettes sont modélisées ici avec three.js (profil d'une canette 33 cl fine : fond bombé,
    bord roulé, opercule et anneau) et éclairées par un petit studio de bandes lumineuses.
-   Les étiquettes sont dessinées en code (aucun modèle ni image téléchargés). */
+   Les étiquettes sont dessinées en code (aucun modèle ni image téléchargés).
+   Ces canettes tiennent la place des vraies photos : dès qu'une boisson a sa photo dans photos.js,
+   la photo est montrée à la place de son modèle, sans rien changer d'autre. */
 (()=>{
 const zone=document.getElementById('boissons3d'); if(!zone||!window.THREE) return;
 const T=THREE, TAU=Math.PI*2, calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -469,6 +471,43 @@ function etiquette(b){
 const cadre=new T.Group(); S.add(cadre);
 const boites=[];
 let nappeGouttes=null;
+
+/* ---------- vraies photos (photos.js) : une photo détourée prend la place de la canette modélisée ---------- */
+const PH=window.PHOTOS||{};
+// fond uni (blanc, gris, couleur) : on le retire en partant des bords ; une photo déjà détourée est gardée telle quelle
+function detourer(x,w,h){
+  const im=x.getImageData(0,0,w,h),d=im.data,coins=[0,w-1,(h-1)*w,h*w-1];
+  if(coins.every(k=>d[k*4+3]>250)){
+    const f=[0,0,0];coins.forEach(k=>{for(let z=0;z<3;z++)f[z]+=d[k*4+z]/4});
+    const ecart=k=>Math.hypot(d[k*4]-f[0],d[k*4+1]-f[1],d[k*4+2]-f[2]),vu=new Uint8Array(w*h),pile=[];
+    const voir=k=>{if(!vu[k]&&ecart(k)<64){vu[k]=1;pile.push(k)}};
+    for(let i=0;i<w;i++){voir(i);voir((h-1)*w+i)} for(let j=0;j<h;j++){voir(j*w);voir(j*w+w-1)}
+    while(pile.length){const k=pile.pop(),i=k%w;d[k*4+3]=255*Math.min(1,Math.max(0,(ecart(k)-22)/42));if(i)voir(k-1);if(i<w-1)voir(k+1);if(k>=w)voir(k-w);if(k<w*(h-1))voir(k+w)}
+    x.putImageData(im,0,0);
+  }
+  // cadre serré sur ce qui reste, pour que toutes les boissons aient la même hauteur à l'écran
+  let x0=w,x1=-1,y0=h,y1=-1;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(d[(j*w+i)*4+3]>40){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+  return x1<x0?[0,0,w,h]:[x0,y0,x1-x0+1,y1-y0+1];
+}
+async function photoDe(b){
+  const nom=(PH.boissons||{})[b.id]; if(!nom) return null;
+  try{
+    const im=new Image(); im.src=(PH.dossier||'../photos/')+'boissons/'+nom; await im.decode();
+    const h=Math.min(im.naturalHeight,petit()?900:1500),w=Math.max(1,Math.round(h*im.naturalWidth/im.naturalHeight));
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);
+    const[cx,cy,cw,ch]=detourer(x,w,h),r=document.createElement('canvas');r.width=cw;r.height=ch;r.getContext('2d').drawImage(c,cx,cy,cw,ch,0,0,cw,ch);
+    const t=new T.CanvasTexture(r);t.encoding=T.sRGBEncoding;t.anisotropy=8;
+    return {t,ratio:cw/ch};
+  }catch{return null}                             // photo absente ou illisible : on garde la canette en 3D
+}
+function cliche(p,v){
+  const H=2.495*(p.forme?p.forme[1]:1);          // même hauteur que la canette modélisée
+  const mat=new T.MeshBasicMaterial({map:v.t,transparent:true,alphaTest:.04,toneMapped:false,side:T.DoubleSide});
+  const g=new T.Mesh(new T.PlaneGeometry(H*v.ratio,H),mat); g.position.y=-.0155*H/2.495;
+  const pivot=new T.Group(); pivot.add(g); cadre.add(pivot);
+  pivot.userData={mat,g,photo:true,phase:Math.random()*TAU,tour:0};
+  return pivot;
+}
 function canette(p,etq){
   const g=new T.Group(), al=metal(p.couvercle);
   const mat=new T.MeshPhysicalMaterial({map:etq.c,metalnessMap:etq.m,roughnessMap:etq.m,metalness:1,roughness:1,
@@ -516,6 +555,8 @@ function place(t,dt=0){
       sombre*=1-k; b.visible=true;
     }
     if(loin>0){b.position.y-=loin*3.6;b.position.z-=loin*1.2;b.rotation.z+=loin*.6*(s||1);sombre=Math.max(sombre,loin);if(loin>.98)b.visible=false}
+    // une photo ne tourne pas sur elle-même : elle garde son penché et reste face à l'objectif
+    if(u.photo){b.rotation.x=0;u.g.rotation.y=Math.atan2(C.position.x-b.position.x,C.position.z-b.position.z)-cadre.rotation.y}
     u.mat.envMapIntensity=1.25-.95*sombre; u.mat.color.setScalar(1-.78*sombre);
   });
 }
@@ -717,8 +758,9 @@ async function preparer(){
   texte(0,true);
   try{await Promise.all(['800 60px "Hanken Grotesk"','400 60px "Anton"','400 60px "Gajraj One"','500 60px "WindSong"'].map(f=>document.fonts.load(f)))}catch{}
   nappeGouttes=gouttes();
-  const etq=BOISSONS.map(etiquette);
-  for(let j=0;j<PLACES;j++) boites.push(canette(BOISSONS[j%N],etq[j%N]));
+  const vues=await Promise.all(BOISSONS.map(photoDe));
+  const etq=BOISSONS.map((b,i)=>vues[i]?null:etiquette(b));
+  for(let j=0;j<PLACES;j++){const i=j%N;boites.push(vues[i]?cliche(BOISSONS[i],vues[i]):canette(BOISSONS[i],etq[i]))}
   R.compile(S,C); pret=true; zone.classList.add('pret'); lancer();
 }
 preparer();

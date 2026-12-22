@@ -54,9 +54,11 @@
   <div class="prise" id="prise" aria-hidden="true"></div>
   <div class="feuille">
     <h2 class="titre"><span class="gros">Menu</span> <span class="plume">pizza</span></h2>
-    <p class="intro">26 pizzas, sur place ou à emporter. Choisissez-en une pour la voir en 3D.</p>
+    <p class="intro">26 pizzas de 33 cm, sur place ou à emporter. Choisissez-en une pour la voir en 3D.</p>
+    <div class="tarif" role="group" aria-label="Prix affichés"><button type="button" data-tarif="emporter" aria-pressed="true">À emporter</button><button type="button" data-tarif="place" aria-pressed="false">Sur place</button></div>
+    <p class="tarif-note" aria-live="polite">Prix à emporter, celui de la commande en ligne.</p>
     <div id="carte" data-h="h3"></div>
-    <p class="fin">Prix à emporter relevés sur votre carte, à confirmer avec vous.</p>
+    <p class="fin">Prix relevés sur votre carte de la salle (janvier 2026) et sur votre dépliant à emporter (mars 2026), à confirmer avec vous.</p>
   </div>
   <aside class="fiche" id="fiche" aria-label="Pizza choisie">
     <button class="fermer" id="fermer" type="button">Fermer</button>
@@ -127,6 +129,7 @@
 <script src="app.js"></script>
 <script src="accueil.js"></script>
 <script src="lib/three.min.js"></script>
+<script src="photos.js"></script>
 <script src="pizza3d.js"></script>
 <script src="boissons-logos.js"></script>
 <script src="boissons3d.js"></script>

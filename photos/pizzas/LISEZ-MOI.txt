@@ -1,0 +1,13 @@
+Photos des pizzas du restaurant.
+
+Déposer ici une photo par pizza, puis écrire son nom dans maquette/photos.js. Deux façons :
+
+    "Margherita":"margherita.jpg",
+        La photo est montrée telle quelle, à la place de la pizza en 3D.
+
+    "Regina":{src:"regina.jpg",dessus:true},
+        Pour une photo prise bien au-dessus de la pizza, entière dans l'image : elle habille la pizza
+        en 3D, qui tourne et dont les parts se séparent comme avant.
+
+Le nom à gauche est celui écrit sur la carte (Margherita, Regina, Quattro stagioni, L'Orientale...).
+Tant qu'une pizza n'a pas sa ligne, elle garde sa photo d'illustration.
