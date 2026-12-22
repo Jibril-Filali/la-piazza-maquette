@@ -15,7 +15,7 @@ html:has(.tiroir[open]){overflow:hidden}
 .lignes .px{text-align:right}
 .qte{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:var(--peche);border-radius:999px}
 .qte button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;cursor:pointer}
-.qte button:hover{background:var(--sable)}
+.qte button:hover{background:var(--sable);color:var(--brun)}
 .qte button:disabled{opacity:.4;cursor:default}
 .qte>span{min-width:24px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 .total{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 6px;font-size:20px}
@@ -73,13 +73,13 @@ legend{font:400 clamp(26px,2.6vw,36px)/1.1 var(--titre);padding:0;margin-bottom:
 .mode b{font-size:20px}
 .mode small{font-size:15.5px;color:var(--soft);line-height:1.35}
 .mode:has(:checked){box-shadow:inset 0 0 0 3px var(--tomato);background:#fff}
-.mode:has(:focus-visible){outline:3px solid var(--basil);outline-offset:3px}
+.mode:has(:focus-visible){outline:3px solid var(--basil-texte);outline-offset:3px}
 .bloc{margin-top:44px}
 .grille{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
 .champ{margin-bottom:8px}
 .champ.large{grid-column:1/-1}
-.err{min-height:25px;margin:4px 0 0;color:#a11212;font-weight:600;font-size:16px}
-[aria-invalid=true]{border-color:#a11212!important}
+.err{min-height:25px;margin:4px 0 0;color:var(--erreur);font-weight:600;font-size:16px}
+[aria-invalid=true]{border-color:var(--erreur)!important}
 .envoi{margin-top:14px}
 .recap{position:sticky;top:116px;padding:26px;border-radius:22px;background:var(--white);box-shadow:inset 0 0 0 2px var(--line)}
 .recap h2{font-size:30px;margin:0}

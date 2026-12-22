@@ -27,8 +27,9 @@
 .b3-l>span{display:block}
 .b3-agir{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 16px;margin-top:16px}
 .b3-dit{margin:0;font-size:16px;font-weight:600;color:var(--sable)}
-.b3-commande{border:0;border-radius:999px;background:#fdf6ea;color:var(--brun);padding:12px 22px;font:400 15px/1 var(--affiche);text-transform:uppercase;cursor:pointer;min-height:44px;transition:background .2s,transform .2s}
-.b3-commande:hover{background:var(--b3-lueur);color:#fff}
+.b3-commande{border:0;border-radius:999px;background:#fdf6ea;color:var(--brun);padding:12px 22px;font:400 15px/1 var(--affiche);text-transform:uppercase;cursor:pointer;min-height:44px;transition:background .2s,box-shadow .25s,transform .2s}
+/* au survol le bouton reste clair et prend un halo de la couleur de la boisson : du blanc sur ces couleurs vives ne se lisait pas (2 pour 1 sur l'orange) */
+.b3-commande:hover{background:#fff;box-shadow:0 0 0 3px var(--b3-lueur),0 0 26px var(--b3-lueur)}
 .b3-prix{font-size:14px;opacity:.7}
 .b3-choix{display:flex;gap:clamp(10px,1.6vw,26px);margin-top:clamp(16px,2.6vh,28px)}
 .b3-choix button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:9px;padding:8px 2px;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(253,246,234,.42);transition:color .3s}
@@ -87,11 +88,11 @@
 .b3-fiche:active{cursor:grabbing}
 .b3-fiche[hidden]{display:none}
 .b3-fiche svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.b3f-fermer{position:absolute;z-index:3;left:clamp(20px,2.2vw,36px);top:clamp(18px,2.6vh,28px);display:flex;align-items:center;gap:8px;border:1px solid rgba(253,246,234,.32);border-radius:999px;background:rgba(20,6,4,.35);color:#fdf6ea;padding:9px 18px 9px 12px;font:600 14px/1 var(--texte);cursor:pointer;min-height:44px;transition:background .2s,border-color .2s}
-.b3f-fermer:hover{background:rgba(253,246,234,.12);border-color:#fdf6ea}
+.b3f-fermer{position:absolute;z-index:3;left:clamp(20px,2.2vw,36px);top:clamp(18px,2.6vh,28px);display:flex;align-items:center;gap:8px;border:1px solid rgba(253,246,234,.32);border-radius:999px;background:rgba(20,6,4,.78);color:#fdf6ea;padding:9px 18px 9px 12px;font:600 14px/1 var(--texte);cursor:pointer;min-height:44px;transition:background .2s,border-color .2s}
+.b3f-fermer:hover{background:rgba(20,6,4,.94);border-color:#fdf6ea}
 .b3f-nav{position:absolute;z-index:3;left:0;width:calc(100% - var(--b3pw));bottom:clamp(20px,4vh,40px);display:flex;justify-content:center;gap:12px;pointer-events:none}
-.b3f-nav button{pointer-events:auto;display:flex;align-items:center;gap:8px;border:1px solid rgba(253,246,234,.32);border-radius:999px;background:rgba(20,6,4,.35);color:#fdf6ea;padding:10px 16px;font:400 14px/1 var(--affiche);cursor:pointer;min-height:44px;transition:background .2s,border-color .2s}
-.b3f-nav button:hover{background:rgba(253,246,234,.12);border-color:#fdf6ea}
+.b3f-nav button{pointer-events:auto;display:flex;align-items:center;gap:8px;border:1px solid rgba(253,246,234,.32);border-radius:999px;background:rgba(20,6,4,.78);color:#fdf6ea;padding:10px 16px;font:400 14px/1 var(--affiche);cursor:pointer;min-height:44px;transition:background .2s,border-color .2s}
+.b3f-nav button:hover{background:rgba(20,6,4,.94);border-color:#fdf6ea}
 .b3f-cote{position:absolute;z-index:2;top:0;right:0;bottom:0;width:var(--b3pw);display:flex;flex-direction:column;cursor:auto;box-shadow:-24px 0 60px rgba(0,0,0,.3)}
 .b3f-panneau{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;outline:0;background:var(--creme)}
 .b3f-espace{display:none}
@@ -127,7 +128,7 @@
 .b3f-bloc tbody td:last-child{font-weight:800;color:var(--ink)}
 .b3f-bloc tr.sous th{padding-left:14px;font-weight:400;color:var(--soft)}
 .b3f-caf{margin-top:10px!important;font-size:13.5px!important;font-weight:600}
-.b3f-ok{display:flex;align-items:center;gap:10px;margin:24px 0 0;font-size:14px;font-weight:700;color:var(--basil)}
+.b3f-ok{display:flex;align-items:center;gap:10px;margin:24px 0 0;font-size:14px;font-weight:700;color:var(--basil-texte)}
 html[data-theme=sombre] .b3f-ok{color:#7fcf95}
 .b3f-alerte{margin:18px 0 0;padding:13px 16px;border-radius:12px;border:1px solid color-mix(in srgb,var(--tomato) 40%,transparent);background:color-mix(in srgb,var(--tomato) 7%,transparent);font-size:14px;line-height:1.5;font-weight:600}
 .b3f-source{margin:22px 0 0;font-size:12.5px;line-height:1.5;color:var(--soft)}

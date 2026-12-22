@@ -21,6 +21,7 @@
 .entete .menu a{position:relative;min-height:0;padding:15px 0;border:0;font:inherit;white-space:nowrap}
 .entete .menu a::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:3px;border-radius:3px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s}
 .entete .menu a:hover::after,.entete .menu a[aria-current]::after{transform:none}
+.entete .menu a[aria-current]{color:inherit}
 .entete .menu .tel-menu,.entete .menu .resa-menu{display:none}
 .entete .actions-t{grid-column:3;grid-row:1;display:flex;align-items:center;justify-content:flex-end;gap:clamp(12px,1.6vw,24px)}
 .entete .appel{display:flex;align-items:center;gap:9px;min-height:48px;margin:0;font-weight:700;font-size:18px;white-space:nowrap}
@@ -48,11 +49,11 @@
 .pied dd{margin:0}
 .pied .grand-tel{display:inline-block;margin:6px 0 16px;color:var(--sable);font-weight:700;font-size:24px;text-decoration:none}
 .pied .resa-pied{display:inline-flex;align-items:center;min-height:48px;padding:12px 24px;border-radius:999px;background:var(--sable);color:var(--brun);font:400 17px/1 var(--affiche);text-transform:uppercase;text-decoration:none}
-.pied .resa-pied:hover{background:#fff;text-decoration:none}
+.pied .resa-pied:hover{background:#fff;color:var(--brun);text-decoration:none}
 .pied a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
 .pied .bas{border-top:2px solid rgba(253,246,234,.85);margin-top:clamp(36px,4vw,52px);padding:18px 0 26px;font-size:15px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 30px}
 .pied .bas a{text-underline-offset:3px}
-.pied .bas .mojf{flex-basis:100%;text-align:center;opacity:.7;font-size:14px}
+.pied .bas .mojf{flex-basis:100%;text-align:center;opacity:.82;font-size:14px}
 .pied .bas .mojf a{opacity:1;margin-left:6px}
 .pied .bas .mojf a.par-mojf{margin-left:0;color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:700}
 

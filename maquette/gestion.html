@@ -9,7 +9,7 @@
 @font-face{font-family:"Anton";src:url(polices/anton.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Hanken Grotesk";src:url(polices/hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--creme:#fdf6ea;--peche:#fbe1d4;--ink:#1d120e;--soft:#6a5f56;--ligne:#ecdccb;--tomate:#c33a18;--sauce:#7d1f0c;--vert:#257a41;--brun:#2b0a08;
-  --carton:#fff;--note:#fff3c4;--bouton-rouge:#c33a18;--piste:#8f8177;
+  --carton:#fff;--champ:#9b7d6a;--note:#fff3c4;--bouton-rouge:#c33a18;--piste:#8f8177;
   --titre:"Anton","Arial Narrow",sans-serif;--texte:"Hanken Grotesk",system-ui,sans-serif;color-scheme:light}
 /* Thème sombre : theme.css change --ink, --soft, --creme et --peche, le reste est ici.
    Chaque couple texte et fond est mesuré à 4,5 pour 1 au moins (3 pour 1 pour les icônes et les interrupteurs). */
@@ -53,10 +53,10 @@ h1{font:400 clamp(38px,9vw,56px)/1 var(--titre);text-transform:uppercase;margin:
 .sv[hidden]{display:none}
 .sv.off input[type=time]{opacity:.6}
 .sv .a{text-align:center;color:var(--soft)}
-input[type=time],input[type=text],input[type=search],select{font-size:17px;border:1.5px solid var(--ligne);border-radius:12px;padding:9px 10px;background:var(--carton);min-height:44px}
+input[type=time],input[type=text],input[type=search],select{font-size:17px;border:1.5px solid var(--champ);border-radius:12px;padding:9px 10px;background:var(--carton);min-height:44px}
 ::placeholder{color:var(--soft);opacity:1}
 input[type=time]{width:100%;max-width:11em}
-input:focus,select:focus{border-color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--ink)}
 .inter{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;font-size:15.5px;min-height:44px}
 .inter input{appearance:none;-webkit-appearance:none;margin:0;width:52px;height:32px;border-radius:16px;background:var(--piste);position:relative;cursor:pointer;transition:background .2s;flex:none}
 .inter input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
@@ -108,8 +108,8 @@ body .ronds{bottom:max(16px,env(safe-area-inset-bottom));transition:bottom .35s 
 @media (min-width:700px){.sv{grid-template-columns:8em minmax(0,11em) auto minmax(0,11em)}.sv>.inter{grid-column:auto}}
 </style>
 <meta name="theme-color" content="#b02323">
-<link rel="stylesheet" href="theme.css?v=2212">
-<script src="theme.js?v=2212"></script>
+<link rel="stylesheet" href="theme.css?v=2213">
+<script src="theme.js?v=2213"></script>
 </head>
 <body>
 <header class="haut">
@@ -161,9 +161,9 @@ body .ronds{bottom:max(16px,env(safe-area-inset-bottom));transition:bottom .35s 
 <div class="barre calme" id="barre"><span id="compte">Rien à enregistrer</span><button type="button" id="annuler">Annuler</button><button type="button" id="enreg">Enregistrer</button></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="menu.js?v=2212"></script>
-<script src="offre.js?v=2212"></script>
-<script src="reglages.js?v=2212"></script>
+<script src="menu.js?v=2213"></script>
+<script src="offre.js?v=2213"></script>
+<script src="reglages.js?v=2213"></script>
 <script>
 {
 const $=i=>document.getElementById(i);

@@ -4,7 +4,7 @@
 @font-face{font-family:"Hanken Grotesk";src:url(polices/hanken-grotesk.woff2) format("woff2");font-weight:400 800;font-display:swap}
 @font-face{font-family:"Hanken Grotesk";src:url(polices/hanken-grotesk-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:"WindSong";src:url(polices/windsong.woff2) format("woff2");font-weight:500;font-display:swap}
-:root{--ink:#2b0a08;--soft:#65483f;--line:#e8d9c4;--white:#fffdfa;--creme:#fdf6ea;--peche:#f8e3cc;--sable:#ebcfa8;--tomato:#b02323;--rouge:#b02323;--sauce:#7d1515;--brun:#2b0a08;--basil:#1f5a34;
+:root{--ink:#2b0a08;--soft:#65483f;--line:#e8d9c4;--white:#fffdfa;--creme:#fdf6ea;--peche:#f8e3cc;--sable:#ebcfa8;--tomato:#b02323;--bouton:#b02323;--erreur:#a11212;--rouge:#b02323;--sauce:#7d1515;--brun:#2b0a08;--basil:#1f5a34;--basil-texte:#1f5a34;
   --titre:"Anton","Arial Narrow",sans-serif;--affiche:"Gajraj One","Arial Black",sans-serif;--texte:"Hanken Grotesk",system-ui,sans-serif;--bord:clamp(20px,5vw,72px)}
 *{box-sizing:border-box}
 html{overflow-x:clip;scroll-padding-top:104px}
@@ -13,8 +13,8 @@ img{display:block;max-width:100%}
 a{color:inherit}
 [hidden]{display:none!important}
 button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--basil);outline-offset:3px}
-.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:12px 16px;z-index:40}
+:focus-visible{outline:3px solid var(--basil-texte);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--creme);padding:12px 16px;z-index:40}
 .skip:focus{left:8px}
 .w{max-width:1560px;margin:0 auto;padding:0 var(--bord)}
 section{padding:clamp(64px,9vw,120px) 0}
@@ -25,13 +25,13 @@ h2{font-size:clamp(38px,5vw,72px);line-height:1.12;margin:0 0 20px}
 .ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 .cta{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 26px;border:0;border-radius:999px;background:var(--tomato);color:#fff;text-decoration:none;font-weight:700;font-size:18px;line-height:1.2;cursor:pointer;transition:background .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 26px;border:0;border-radius:999px;background:var(--bouton);color:#fff;text-decoration:none;font-weight:700;font-size:18px;line-height:1.2;cursor:pointer;transition:background .2s}
 .btn:hover{background:var(--sauce)}
 .btn.clair{background:var(--peche);color:var(--ink)}
 .btn.clair:hover,.orari .btn.clair{background:var(--sable)}
 .orari .btn.clair:hover{background:#fff}
 .rond-btn{display:grid;place-items:center;width:44px;height:44px;flex:none;border:0;border-radius:50%;background:var(--peche);cursor:pointer;transition:background .2s,color .2s}
-.rond-btn:hover{background:var(--tomato);color:#fff}
+.rond-btn:hover{background:var(--bouton);color:#fff}
 
 /* en-tête */
 .entete{position:sticky;top:0;z-index:20;background:var(--creme);box-shadow:0 1px 0 var(--line)}
@@ -46,7 +46,7 @@ h2{font-size:clamp(38px,5vw,72px);line-height:1.12;margin:0 0 20px}
 .actions-t .btn{min-height:48px;padding:10px 20px;font-size:17px}
 .appel{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;font-size:17px;text-decoration:none;white-space:nowrap;margin-right:8px;font-variant-numeric:tabular-nums}
 .appel:hover{color:var(--tomato)}
-.compte{min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:#fff;color:var(--tomato);font-size:15px;font-weight:800;line-height:24px;text-align:center}
+.compte{min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:#fff;color:var(--rouge);font-size:15px;font-weight:800;line-height:24px;text-align:center}
 .ouvrir{display:none}
 
 /* pied de page */

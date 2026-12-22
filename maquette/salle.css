@@ -31,7 +31,8 @@
 .sl-groupes h2{margin:0;color:var(--sable);font-family:var(--affiche);text-transform:uppercase;font-size:clamp(30px,3.4vw,50px)}
 .sl-groupes p{margin:12px 0 0;font-size:18px;max-width:34em}
 .sl-groupes .cta{justify-content:flex-end}
-.sl-groupes .btn.clair{background:var(--sable)}
+.sl-groupes .btn.clair{background:var(--sable);color:var(--brun)}
+.sl-groupes .cta .btn.clair:hover{background:#fdf6ea;color:var(--brun)}
 
 .sl-anim{clip-path:inset(0 0 0 0)}
 @media (max-width:1000px){.sl-atouts ul{grid-template-columns:1fr 1fr}}
