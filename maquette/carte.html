@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="carte.css">
 <link rel="stylesheet" href="panier.css">
 <link rel="stylesheet" href="entete.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"La Piazza","servesCuisine":["Italienne","Pizza"],"telephone":"+33981326197","priceRange":"20-30 €","address":{"@type":"PostalAddress","streetAddress":"48 rue Général Saussier","postalCode":"10000","addressLocality":"Troyes","addressCountry":"FR"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday"],"opens":"12:00","closes":"14:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday"],"opens":"19:00","closes":"22:30"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Friday","Saturday"],"opens":"12:00","closes":"14:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Friday","Saturday"],"opens":"19:00","closes":"23:00"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":"4.6","reviewCount":"1149"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"La Piazza","servesCuisine":["Italienne","Pizza"],"telephone":"+33981326197","priceRange":"20-30 €","address":{"@type":"PostalAddress","streetAddress":"48 rue Général Saussier","postalCode":"10000","addressLocality":"Troyes","addressCountry":"FR"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday"],"opens":"12:00","closes":"14:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday"],"opens":"19:00","closes":"22:30"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Friday","Saturday"],"opens":"12:00","closes":"14:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Friday","Saturday"],"opens":"19:00","closes":"23:00"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":"4.6","reviewCount":"1153"}}</script>
 <meta name="theme-color" content="#b02323">
 <link rel="stylesheet" href="theme.css">
 <script src="theme.js"></script>
@@ -35,10 +35,12 @@
   <div class="prise" id="prise" aria-hidden="true"></div>
   <div class="feuille">
     <h1 class="titre"><span class="gros">Menu</span> <span class="plume">pizza</span></h1>
-    <p class="intro">26 pizzas, sur place ou à emporter. Choisissez-en une pour la voir en 3D.</p>
-    <ul class="raccourcis"><li><a href="#menus">Formules</a></li><li><a href="#entrees">Entrées</a></li><li><a href="#pates">Pâtes</a></li><li><a href="#viandes">Viandes</a></li><li><a href="#desserts">Desserts</a></li><li><a href="#boissons">Boissons</a></li></ul>
+    <p class="intro">26 pizzas de 33 cm, sur place ou à emporter. Choisissez-en une pour la voir en 3D.</p>
+    <div class="tarif" role="group" aria-label="Prix affichés"><button type="button" data-tarif="emporter" aria-pressed="true">À emporter</button><button type="button" data-tarif="place" aria-pressed="false">Sur place</button></div>
+    <p class="tarif-note" aria-live="polite">Prix à emporter, celui de la commande en ligne.</p>
+    <ul class="raccourcis"><li><a href="#menus">Formules</a></li><li><a href="#entrees">Entrées</a></li><li><a href="#ciabattas">Ciabattas</a></li><li><a href="#pates">Pâtes</a></li><li><a href="#viandes">Viandes</a></li><li><a href="#desserts">Desserts</a></li><li><a href="#boissons">Boissons</a></li></ul>
     <div id="carte"></div>
-    <p class="fin">Prix à emporter relevés sur votre carte, à confirmer avec vous.</p>
+    <p class="fin">Prix relevés sur votre carte de la salle (janvier 2026) et sur votre dépliant à emporter (mars 2026), à confirmer avec vous.</p>
   </div>
   <aside class="fiche" id="fiche" aria-label="Pizza choisie">
     <button class="fermer" id="fermer" type="button">Fermer</button>
@@ -52,7 +54,7 @@
   <div class="formules" id="formules"></div></div></section>
 <section style="padding-top:0"><div class="w"><h2>Le reste de la carte</h2>
   <p class="lead">Prix relevés sur la carte du restaurant, à confirmer avec vous pour la vente à emporter.</p>
-  <div class="rayons" data-rayons="entrees pates viandes desserts boissons"></div>
+  <div class="rayons" data-rayons="entrees ciabattas pates viandes desserts boissons"></div>
   <p class="petit">Allergènes : la liste figure sur la carte du restaurant. Demandez-la avant de commander.</p>
 </div></section>
 </main>
