@@ -21,6 +21,16 @@
 .plat[aria-pressed=true] .p{background:var(--sable);border-color:var(--sable);color:var(--brun)}
 .affiche :focus-visible{outline:3px solid #fff;outline-offset:2px}
 .fin{font-size:15px;line-height:1.5;margin:60px 0 0;max-width:34em;opacity:.9}
+/* le choix du tarif : à emporter ou sur place */
+.tarif{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;margin:30px 0 0;padding:4px;border:2px solid var(--sable);border-radius:999px}
+.tarif::before{content:"";position:absolute;inset:4px 50% 4px 4px;border-radius:999px;background:var(--sable);transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.tarif.place::before{transform:translateX(100%)}
+.tarif button{position:relative;min-height:44px;padding:8px 22px;border:0;border-radius:999px;background:none;color:var(--sable);font:600 16px/1 var(--texte);cursor:pointer;transition:color .25s}
+.tarif button[aria-pressed=true]{color:var(--brun)}
+.tarif-note{margin:10px 0 0;font-size:14.5px;line-height:1.4;opacity:.9}
+.plat .p{overflow:hidden}
+.plat .p>span{display:block}
+.plat .p.seul{font-size:13.5px;line-height:1.85;text-transform:uppercase;letter-spacing:.02em}
 .fiche{position:fixed;z-index:3;right:0;bottom:26px;width:42vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s;padding:0 24px}
 .fiche.vue{opacity:1;pointer-events:auto}
 .nom{font:400 clamp(30px,3vw,46px)/1.15 var(--titre);text-transform:uppercase;margin:0 0 8px}
@@ -104,6 +114,12 @@
 .pzf-source{margin:30px 0 0;font-size:12.5px;line-height:1.5;color:var(--soft)}
 .pzf-barre{flex:none;height:var(--pzbarre);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 clamp(24px,3.3vw,48px);background:#2a0a07;color:var(--sable)}
 .pzf-prix{font:400 26px/1 var(--affiche)}
+.pzf-prix small{display:block;margin-top:5px;font:600 11.5px/1 var(--texte);letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.pzf-tarifs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 0}
+.pzf-tarifs div{padding:12px 14px;border:1px solid var(--line);border-radius:14px}
+.pzf-tarifs dt{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.pzf-tarifs dd{margin:5px 0 0;font:400 23px/1.1 var(--affiche)}
+.pzf-tarifs small{display:block;margin-top:5px;font:400 13px/1.3 var(--texte)}
 .pzf-commande{border:0;border-radius:999px;background:var(--sable);color:var(--brun);padding:16px 30px;font:400 17px/1 var(--affiche);cursor:pointer;min-height:52px;transition:background .2s,transform .2s}
 .pzf-commande:hover{background:#fdf6ea}
 .pzf-commande:active{transform:scale(.97)}

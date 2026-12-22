@@ -1,4 +1,5 @@
-/* La carte : mêmes plats et prix que dans app.js. [nom, recette, prix, photo 3D, mention] */
+/* La carte des pizzas. [nom, recette, prix à emporter, photo 3D, mention]
+   Recettes et prix : dépliant « Pizzas à emporter » du restaurant (photo de mars 2026). */
 window.MENU=[
 ["Les classiques",[
 ["Margherita","Tomate, mozzarella, origan",10.5,"basilic"],
@@ -32,3 +33,18 @@ window.MENU=[
 ["Calzone la Piazza","Crème fraîche, mozzarella, pommes de terre, épinards, oignons",14,"calzpiazza"]]]
 ];
 window.prix=n=>n.toFixed(2).replace('.',',')+' €';
+/* Ce que la carte de la salle dit en plus (photos de décembre 2025 et janvier 2026), à valider avec le restaurant.
+   surPlace : prix à table, une pizza absente n'est pas sur cette carte. allergenes : les numéros imprimés à côté de chaque pizza. */
+window.PIZZA={
+taille:'33 cm',
+surPlace:{"Margherita":11,"Regina":14,"Crudaiola":14,"Napolitana":15,"Quattro stagioni":16.5,"Végétarienne":16.5,
+  "Italienne":17.9,"Parma":16.5,"Bouchère":16.5,"L'Orientale":16.5,"Salsa":15.5,"Burger":17.5,
+  "Quattro formaggi":16,"Troyenne":17.5,"Chaource":16.5,"La Piazza":17,"Savoyarde":16.5,"Tartiflette":16.5,"Fermière":16.5,"Salmone":16.5,"Délice":16.5,"Océane":17,
+  "Calzone soufflée":14,"Calzone poulet":15,"Calzone la Piazza":15.5},
+enSalle:{"Italienne":"avec du jambon de Parme"},
+allergenes:{"Margherita":[1,7],"Regina":[1,7],"Crudaiola":[1,7],"Siciliana":[1,4,5,7,12],"Napolitana":[1,4,7],"Quattro stagioni":[1,5,7],"Végétarienne":[1,7],
+  "Italienne":[1,7],"Parma":[1,7],"Bouchère":[1,3,7],"L'Orientale":[1,3,7,8],"Salsa":[1,7,10],"Burger":[1,7],
+  "Quattro formaggi":[1,7],"Troyenne":[1,7,8,12],"Chaource":[1,7,8,12],"La Piazza":[1,7],"Savoyarde":[1,7],"Tartiflette":[1,7],"Fermière":[1,7],"Salmone":[1,4,7],"Délice":[1,4,7],"Océane":[1,4,7],
+  "Calzone soufflée":[1,3,7],"Calzone poulet":[1,3,7],"Calzone la Piazza":[1,7]},
+noms:{1:'Gluten',2:'Crustacés',3:'Œufs',4:'Poissons',5:'Arachides',6:'Soja',7:'Lait',8:'Fruits à coque',9:'Céleri',10:'Moutarde',11:'Sésame',12:'Sulfites',13:'Lupin',14:'Mollusques'}
+};

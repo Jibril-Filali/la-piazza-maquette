@@ -1,4 +1,5 @@
-/* Tout ce qui n'est pas une pizza. Relevé sur des photos de la carte du restaurant publiées en ligne (Restaurant Guru) : prix à valider avec le client.
+/* Tout ce qui n'est pas une pizza. Relevé sur des photos de la carte de la salle publiées en ligne (fiche Google et Restaurant Guru,
+   décembre 2025 et janvier 2026) : prix à valider avec le client. Ce sont les prix à table.
    prix = null : le prix n'a pas été trouvé, le site affiche « Prix à confirmer ». */
 window.REGLAGES={
   livraison:false,          // aucune source ne confirme la livraison. Passer à true si le restaurant livre.
@@ -37,6 +38,9 @@ window.RAYONS=[
   ['Salade de pâtes','Penne, tomates, mozzarella, pesto, jambon blanc, olives, menthe',16.9],
   ['César','Salade, poulet croustillant, parmesan, tomates, croûtons à l\'ail',17.5],
   ['Normande','Salade, camembert pané, pommes de terre vapeur, lardons, oignons',17.5]]],
+['ciabattas','Ciabattas',false,'Servies à table, sur un nid de salade.',[
+  ['Camemberta','Filet de poulet, champignons, crème, mozzarella, camembert',17.9],['Tartifletta','Crème, mozzarella, pancetta, oignons, pommes de terre, reblochon',17.9],
+  ['Montagnara','Crème, mozzarella, pancetta, jambon blanc, fromage à raclette',17.9],['Prosciutto','Tomate, mozzarella, jambon de Parme, jambon blanc, parmesan',17.9]]],
 ['pates','Pâtes et risottos',true,'',[
   ['Spaghetti aglio olio','Ail, piment, huile d\'olive extra vierge',13.5],['Lasagne alla bolognese','Ragoût, sauce béchamel',14],
   ['Spaghetti bolognese','Ragoût de viande hachée, tomates',14.5],['Spaghetti alla crudaiola','Tomates fraîches, ail, basilic, origan',14.5],
@@ -49,10 +53,11 @@ window.RAYONS=[
   ['Penne poulet curry','Crème de parmesan',15.5],['Tagliatelle alla carbonara','Crème, lardons, jaune d\'œuf',15.5],
   ['Tagliatelle pesto et burratina','Sauce basilic et burrata',15.5],['Tagliatelle al salmone','Crème, saumon fumé, ciboulette, aneth',15.5],
   ['Tagliatelle ai gamberoni','Gambas, tomates, basilic, ail',18]]],
-['viandes','Viandes et poissons',false,'Ces plats se mangent à table. Ils sont servis avec une garniture au choix.',[
+['viandes','Viandes et poissons',false,'Ces plats se mangent à table. Ils sont servis avec une garniture au choix : salade, frites, pâtes, polenta ou écrasé de pommes de terre. Une garniture en plus : 4 €.',[
   ['Andouillette de Troyes grillée','',22.5],['Andouillette de Troyes','Sauce au chaource',23],['Pollo verde alla griglia','Poulet grillé, sauce au pesto',22.5],
   ['Tartare de bœuf','Classique ou à la sicilienne',20],['Faux-filet au gorgonzola','300 g, grillé',24],
   ['Scaloppina alla milanese','Escalope de veau panée',24],['Scaloppina la Piazza','Veau pané, jambon de Parme, sauce tomate, mozzarella, gratinée',24],
+  ['Bocconcini alla romana','Escalope de veau, jambon blanc, crème fraîche, mozzarella, gratinée',24],['Scaloppina ai funghi','Escalope de veau, champignons à la crème',24],
   ['Souris d\'agneau confite','Sauce au miel',24],['Cabillaud en papillote','Légumes, pesto, sauce tomate maison',24],
   ['Gambas au romarin','',24],['Filet de bœuf','Frites, salade et sauce aux champignons',29.9]]],
 ['desserts','Desserts',true,'',[

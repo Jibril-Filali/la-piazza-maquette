@@ -21,5 +21,5 @@ b{font-weight:600;font-size:4.5mm;line-height:1.2;text-align:center;border:.45mm
 .pied{position:absolute;left:20mm;right:20mm;bottom:9mm;display:flex;justify-content:space-between;font-size:3.5mm;font-weight:600}
 </style></head><body><script src="menu.js"></script><script>
 const e=s=>s.replace(/&/g,'&amp;'),bloc=([t,l])=>'<h2>'+t+'</h2>'+l.map(p=>'<div class="p"><div><div class="n">'+e(p[0])+'</div><em>'+e(p[1])+'</em></div><b>'+prix(p[2])+'</b></div>').join('');
-document.body.insertAdjacentHTML('beforeend',[[MENU.slice(0,2),'italienne'],[MENU.slice(2),'basilic']].map(([s,i])=>'<div class="a4"><img class="pz" alt="" src="../photos/3d/affiche-'+i+'.webp"><h1>Menu<span>pizza</span></h1><div>'+s.map(bloc).join('')+'</div><div class="pied"><span>48 rue Général Saussier, Troyes</span><span>09 81 32 61 97</span></div></div>').join(''));
+document.body.insertAdjacentHTML('beforeend',[[MENU.slice(0,2),'italienne'],[MENU.slice(2),'basilic']].map(([s,i])=>'<div class="a4"><img class="pz" alt="" src="../photos/3d/affiche-'+i+'.webp"><h1>Menu<span>pizza</span></h1><div>'+s.map(bloc).join('')+'</div><div class="pied"><span>48 rue Général Saussier, Troyes</span><span>Pizzas de 33 cm, prix à emporter</span><span>09 81 32 61 97</span></div></div>').join(''));
 </script></body></html>

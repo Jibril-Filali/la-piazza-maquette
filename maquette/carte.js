@@ -1,8 +1,23 @@
 (()=>{
 const $=i=>document.getElementById(i), esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const plats=MENU.flatMap(([,l])=>l);
-$('carte').innerHTML=MENU.map(([t,l])=>`<section style="padding:0"><${$('carte').dataset.h||'h2'} class="cat">${esc(t)}</${$('carte').dataset.h||'h2'}>${l.map(p=>`<div class="ligne"><button class="plat" type="button" aria-pressed="false" data-i="${plats.indexOf(p)}"><span class="l">${esc(p[0])}${p[4]?`<i>${esc(p[4])}</i>`:''}</span><em>${esc(p[1])}</em><span class="p">${prix(p[2])}</span></button><button type="button" class="rond-btn" data-ajout="pizza:${esc(p[0])}" aria-label="Commander ${esc(p[0])}">${Panier.ICO.plus}</button></div>`).join('')}</section>`).join('');
+$('carte').innerHTML=MENU.map(([t,l])=>`<section style="padding:0"><${$('carte').dataset.h||'h2'} class="cat">${esc(t)}</${$('carte').dataset.h||'h2'}>${l.map(p=>`<div class="ligne"><button class="plat" type="button" aria-pressed="false" data-i="${plats.indexOf(p)}"><span class="l">${esc(p[0])}${p[4]?`<i>${esc(p[4])}</i>`:''}</span><em>${esc(p[1])}</em><span class="p"><span>${prix(p[2])}</span></span></button><button type="button" class="rond-btn" data-ajout="pizza:${esc(p[0])}" aria-label="Commander ${esc(p[0])}">${Panier.ICO.plus}</button></div>`).join('')}</section>`).join('');
 const btns=[...document.querySelectorAll('.plat')], racine=document.documentElement, fiche=$('fiche');
+/* deux tarifs sur la carte du restaurant : à emporter (celui de la commande en ligne) et sur place */
+const INFO=window.PIZZA||{surPlace:{},allergenes:{},noms:{},enSalle:{}}, aTable=p=>INFO.surPlace[p[0]];
+const tarif=document.querySelector('.tarif');
+if(tarif){
+  const note=document.querySelector('.tarif-note'), anime=window.gsap&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ecrire=(b,place)=>{const p=plats[+b.dataset.i],v=place?aTable(p):p[2],e=b.querySelector('.p');e.firstChild.textContent=v==null?'À emporter':prix(v);e.classList.toggle('seul',v==null)};
+  tarif.addEventListener('click',ev=>{const c=ev.target.closest('button[data-tarif]');if(!c||c.getAttribute('aria-pressed')==='true')return;
+    const place=c.dataset.tarif==='place';tarif.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===c));tarif.classList.toggle('place',place);
+    if(note)note.textContent=place?'Prix à table. La commande en ligne reste au prix à emporter.':'Prix à emporter, celui de la commande en ligne.';
+    if(!anime)return btns.forEach(b=>ecrire(b,place));
+    const vus=btns.filter(b=>{const r=b.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight});
+    btns.forEach(b=>{if(!vus.includes(b))ecrire(b,place)});
+    vus.forEach((b,k)=>{const e=b.querySelector('.p').firstChild;gsap.timeline({delay:k*.028}).to(e,{yPercent:-70,opacity:0,duration:.16,ease:'power2.in',onComplete:()=>ecrire(b,place)}).fromTo(e,{yPercent:70,opacity:0},{yPercent:0,opacity:1,duration:.32,ease:'back.out(2)'})});
+  });
+}
 const petit=matchMedia('(max-width:900px)'), calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* scène 3D */
@@ -81,7 +96,8 @@ new IntersectionObserver(([e])=>{visible=e.isIntersecting||racine.classList.cont
 /* ---------- la fiche d'une pizza : la pizza à gauche, la recette et les allergènes à droite ---------- */
 let fp=false;
 const catDe=i=>{let n=0;for(const[t,l]of MENU){if(i<n+l.length)return t;n+=l.length}return''};
-const ALL=[['Gluten (blé)',/./],['Lait',/mozzarella|crème|parmesan|burrata|chèvre|gorgonzola|chaource|cheddar|reblochon|fromage/i],['Œuf',/œuf/i],['Poisson',/anchois|saumon|thon/i],['Moutarde',/sauce burger/i]];
+// allergènes : les numéros imprimés sur la carte du restaurant, plus l'œuf quand la recette en contient et que la carte l'oublie
+const allergenes=p=>{const n=new Set(INFO.allergenes[p[0]]||[1,7]);if(/œuf/i.test(p[1]))n.add(3);return [...n].sort((a,b)=>a-b).map(k=>INFO.noms[k]||('n° '+k))};
 const VIANDE=/jambon|viande|merguez|poulet|andouillette|chorizo|lardons|saumon|thon|anchois|parme/i;
 const pf=document.createElement('div');pf.className='pz-fiche';pf.hidden=true;pf.setAttribute('role','dialog');pf.setAttribute('aria-modal','true');pf.setAttribute('aria-labelledby','pzf-titre');
 pf.innerHTML=`<p class="pzf-fond" aria-hidden="true"></p><button class="pzf-fermer" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg>Toute la carte</button>
@@ -98,15 +114,16 @@ addEventListener('resize',()=>{if(fp)ajusterNomP()});
 pzp.addEventListener('scroll',()=>racine.classList.toggle('pzf-deplie',petit.matches&&pzp.scrollTop>pf.querySelector('.pzf-espace').offsetHeight*.45),{passive:true});
 function remplirP(i){
   const p=plats[i],ing=p[1].split(/,\s*/),creme=/^cr[èe]me/i.test(p[1]),calz=/^calz/.test(p[3]);
-  const all=ALL.filter(([,r])=>r.test(p[1])).map(([n])=>n),vege=!VIANDE.test(p[1]);
-  const rep=[calz?'Chausson fermé':'8 parts',creme?'Base crème':'Base tomate',vege?'Végétarienne':'','À emporter'].filter(Boolean);
+  const all=allergenes(p),vege=!VIANDE.test(p[1]),table=aTable(p),plus=INFO.enSalle[p[0]];
+  const rep=[INFO.taille||'',calz?'Chausson fermé':'8 parts',creme?'Base crème':'Base tomate',vege?'Végétarienne':''].filter(Boolean);
   pzc.innerHTML=`<p class="pzf-sur">${esc(catDe(i))}</p><div class="pzf-titre"><h2 class="pzf-nom" id="pzf-titre">${esc(p[0])}</h2>${p[4]?`<p class="pzf-badge">${esc(p[4].toLowerCase())}</p>`:''}</div>
     <ul class="pzf-reperes">${rep.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+    <dl class="pzf-tarifs"><div><dt>À emporter</dt><dd>${prix(p[2])}</dd></div><div><dt>Sur place</dt><dd>${table==null?'<small>Pas sur la carte de la salle</small>':prix(table)+(plus?`<small>${esc(plus)}</small>`:'')}</dd></div></dl>
     <section class="pzf-bloc"><h3>Ce qu'il y a dessus</h3><ul class="pzf-ing">${ing.map(x=>`<li>${esc(x.charAt(0).toUpperCase()+x.slice(1))}</li>`).join('')}</ul></section>
     <section class="pzf-bloc pzf-allerg"><h3>Allergènes</h3><ul class="pzf-all">${all.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>
-      <p class="pzf-note">D'après la liste des ingrédients. Pour les traces ou une allergie sévère, demandez au restaurant.</p></section>
-    <p class="pzf-source">Photo d'illustration. Recette et allergènes à valider avec le pizzaiolo.</p>`;
-  pf.querySelector('.pzf-prix').textContent=prix(p[2]); pf.querySelector('.pzf-commande').dataset.ajout='pizza:'+p[0];
+      <p class="pzf-note">Relevés sur la carte du restaurant. Pour les traces ou une allergie sévère, demandez au restaurant.</p></section>
+    <p class="pzf-source">Photo d'illustration. Prix, recette et allergènes relevés sur la carte du restaurant, à valider avec le pizzaiolo.</p>`;
+  pf.querySelector('.pzf-prix').innerHTML=`${prix(p[2])}<small>à emporter</small>`; pf.querySelector('.pzf-commande').dataset.ajout='pizza:'+p[0];
   pzFond.innerHTML=`<span>${esc(p[0])}</span>`; ajusterNomP();
   const nm=k=>plats[(i+k+plats.length)%plats.length][0];
   pf.querySelector('.pzf-prec span').textContent=nm(-1);pf.querySelector('.pzf-suiv span').textContent=nm(1);
