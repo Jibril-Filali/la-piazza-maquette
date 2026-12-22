@@ -20,7 +20,7 @@
 html[data-theme=sombre]{color-scheme:dark;--ink:#f6ead9;--soft:#c9b29e;--line:#3b2822;--white:#211613;--creme:#170f0d;--peche:#3a2520;--tomato:#e0483f}
 html.theme-bascule *,html.theme-bascule *::before,html.theme-bascule *::after{transition:background-color .4s,color .4s,border-color .4s!important}
 html[data-theme=sombre] .rond-theme{background:#fdf6ea;color:#2b0a08}
-html[data-theme=sombre] select,html[data-theme=sombre] input:not([type=radio]),html[data-theme=sombre] textarea{background:#110b09;border-color:#6b5144;color:var(--ink)}
+html[data-theme=sombre] select,html[data-theme=sombre] input:not([type=radio]):not([type=checkbox]),html[data-theme=sombre] textarea{background:#110b09;border-color:#6b5144;color:var(--ink)}
 html[data-theme=sombre] .mode:has(:checked){background:#2a1a16}
 html[data-theme=sombre] .compte{background:#fdf6ea}
 html[data-theme=sombre] .nappe{background:linear-gradient(90deg,rgba(176,35,35,.55) 50%,transparent 0) 50% 0/80px 80px,linear-gradient(rgba(176,35,35,.55) 50%,transparent 0) 0 0/80px 80px,#1d1210}
